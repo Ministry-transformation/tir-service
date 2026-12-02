@@ -1,5 +1,6 @@
 """Content and shared layout for the truck workshop services."""
 from html import escape
+from catalog_media import catalog_image, directory_item, parts_directory
 
 
 SERVICES = {
@@ -91,50 +92,84 @@ SERVICES = {
 }
 
 
-def service_hero(prefix, heading, intro, request, parent=None):
+SERVICE_IMAGES = {
+    'engine': 'Вимірювання деталі дизельного двигуна',
+    'diagnostics': 'Діагностичний прилад для вантажної техніки',
+    'suspension': 'Ресорна підвіска й вісь вантажівки',
+    'fuel': 'Дизельний паливний насос і форсунка',
+    'cooling': 'Радіатор і патрубок системи охолодження',
+}
+
+
+def service_hero(prefix, heading, intro, request, parent=None, image_key=None):
     trail = f'<a href="{prefix}">Головна</a> / '
     if parent:
         trail += '<a href="../">Послуги</a> / '
     trail += escape(parent or 'Послуги')
-    return f'''<section class="inner-hero service-hero"><div class="inner-wrap">
+    image = catalog_image(prefix, image_key, SERVICE_IMAGES[image_key], 'service-hero-image', lazy=False) if image_key else ''
+    layout = ' service-hero-layout' if image else ''
+    action = 'Описати несправність' if image else 'Переглянути послуги'
+    arrow = '↗' if image else '↓'
+    return f'''<section class="inner-hero service-hero{layout}"><div class="inner-wrap">
   <nav class="breadcrumbs" aria-label="Шлях до сторінки">{trail}</nav>
   <h1>{escape(heading)}</h1>
   <p class="inner-intro">{escape(intro)}</p>
-  <a class="button" href="{request}">Підготувати звернення <span aria-hidden="true">↗</span></a>
-</div></section>'''
+  <a class="button" href="{request}">{action} <span aria-hidden="true">{arrow}</span></a>
+</div>{image}</section>'''
 
 
-def service_links(slugs, prefix):
-    return '<ul class="service-directory">' + ''.join(
-        f'<li><a href="{prefix}{slug}/"><span><strong>{escape(SERVICES[slug].get("short", SERVICES[slug]["name"]))}</strong>'
-        f'<span class="service-summary">{escape(SERVICES[slug]["summary"])}</span></span><span class="service-arrow" aria-hidden="true">↗</span></a></li>'
+def service_links(slugs, prefix, asset_prefix, *, show_images=True, show_summary=True):
+    return '<ul class="catalog-directory">' + ''.join(
+        directory_item(
+            f'{prefix}{slug}/', SERVICES[slug].get('short', SERVICES[slug]['name']),
+            SERVICES[slug]['summary'] if show_summary else '',
+            catalog_image(asset_prefix, SERVICES[slug]['type']) if show_images else '',
+        )
         for slug in slugs
     ) + '</ul>'
+
+
+def home_directory():
+    return f'''<section class="section services catalog-overview" id="services">
+  <h2>Послуги СТО та запчастини</h2>
+  <div class="catalog-overview-columns">
+    <div><h3>Діагностика та ремонт</h3>
+      {service_links(SERVICES, 'posluhy/', '', show_summary=False)}
+    </div>
+    <div><h3>Кільця та прокладки</h3>
+      {parts_directory('', 'mahazyn/')}
+      <a class="text-link catalog-more" href="mahazyn/">Усі категорії запчастин <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>'''
 
 
 def render_services(page):
     directory = service_hero(
         '../', 'Послуги вантажного СТО',
         'Діагностика та ремонт вантажної і спеціальної техніки. Оберіть потрібний напрям або опишіть, що сталося.',
-        '../kontakty/#request-form',
-    ) + f'''<section class="section service-section">
-  <h2>Що ремонтуємо</h2>
-  {service_links(SERVICES, '')}
+        '#service-directory',
+    ) + f'''<section class="section service-section" id="service-directory">
+  <h2>Оберіть напрям</h2>
+  <p class="directory-note">Ще не знаєте причину поломки? <a href="diahnostyka/">Почніть із діагностики</a>.</p>
+  {service_links(SERVICES, '', '../')}
 </section>
 <section class="section soft-section service-section">
   <h2>Кільця та прокладки для двигунів</h2>
   <p>Підбираємо ущільнення за маркуванням двигуна, модифікацією та вузлом.</p>
+  {parts_directory('../', '../mahazyn/')}
   <a class="text-link" href="../mahazyn/">Перейти до магазину <span aria-hidden="true">↗</span></a>
 </section>'''
     page(
         'posluhy', 'Послуги вантажного СТО',
         'Послуги вантажного СТО: діагностика, ремонт двигунів, ходової частини, паливної системи та системи охолодження.',
-        directory, stylesheets=('services.css',),
+        directory, stylesheets=('catalog.css', 'services.css'),
     )
 
     for slug, service in SERVICES.items():
         request = f'../../kontakty/?service={service["type"]}#request-form'
-        body = service_hero('../../', service['name'], service['intro'], request, service.get('short', service['name']))
+        body = service_hero('../../', service['name'], service['intro'], request,
+                            service.get('short', service['name']), service['type'])
         symptoms = ''.join(f'<li>{escape(item)}</li>' for item in service['symptoms'])
         steps = ''.join(f'<li><span>{escape(step)}</span></li>' for step in service['steps'])
         faq = ''.join(f'<details><summary>{escape(question)}</summary><p>{escape(answer)}</p></details>' for question, answer in service['faq'])
@@ -148,7 +183,7 @@ def render_services(page):
   srcset="../../assets/engine-inspection-illustration-960.webp 960w, ../../assets/engine-inspection-illustration.webp 1774w"
   sizes="90vw" alt="Вимірювання деталі дизельного двигуна" loading="lazy" width="1774" height="887"></figure>'''
         body += f'''<section class="section soft-section process service-section">
-  <div><h2>Як проходить робота</h2><p>{escape(service['prepare'])}</p></div>
+  <div><h2>Як проходить робота</h2><p><strong>Що підготувати:</strong> {escape(service['prepare'])}</p></div>
   <ol>{steps}</ol>
 </section>
 <section class="section service-section">
@@ -157,12 +192,12 @@ def render_services(page):
 <section class="section soft-section service-section">
   <h2>Опишіть несправність</h2>
   <p>Підготуйте дані про техніку, щоб уточнити можливість огляду та ремонту.</p>
-  <a class="button" href="{request}">Підготувати звернення <span aria-hidden="true">↗</span></a>
+  <a class="button" href="{request}">Описати несправність <span aria-hidden="true">↗</span></a>
 {f'  <div class="service-resources">{links}</div>' if links else ''}
 </section>
 <section class="section service-section">
   <h2>Суміжні послуги</h2>
-  {service_links(service['related'], '../')}
+  {service_links(service['related'], '../', '../../', show_images=False)}
   <a class="text-link service-all" href="../">Усі послуги СТО <span aria-hidden="true">↗</span></a>
 </section>'''
-        page(f'posluhy/{slug}', service['name'], service['description'], body, stylesheets=('services.css',))
+        page(f'posluhy/{slug}', service['name'], service['description'], body, stylesheets=('catalog.css', 'services.css'))

@@ -4,7 +4,10 @@
 .design-switch button[aria-pressed="true"]{background:#1c272d;color:white}
 .design-switch button:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 @media(max-width:1050px){.header{height:auto;min-height:82px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px;gap:14px}.header nav{gap:18px}.header-link{display:none}}
-.header nav [aria-current="page"]{text-decoration:underline;text-underline-offset:.35em}
+.header nav :is([aria-current="page"],[data-current-section]){text-decoration:underline;text-underline-offset:.35em}
+.header .header-link{padding:10px 12px;border:1px solid currentColor}
+.header .header-link:hover{text-decoration:underline;text-underline-offset:.2em}
+html[data-design="2"] .header .header-link span{color:#ffbd83}
 @media(max-width:650px){
   .header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px}
   .header .brand{min-width:0;font-size:11px;gap:8px}

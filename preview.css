@@ -12,3 +12,5 @@
 
 .search-status:empty { margin: 0; }
 summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+.form-status { margin-top: 20px; font-weight: 700; }
+.form-status:empty { margin: 0; }

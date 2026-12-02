@@ -4,6 +4,8 @@ from html import escape
 import os
 import re
 from repair_steps import workflow
+from catalog_media import PARTS, catalog_image, parts_directory
+from service_pages import home_directory
 from build_pages import page, hero, link, ROOT, model_paths
 
 drafts = [
@@ -30,8 +32,16 @@ for slug, label, identity, note in drafts:
       hero('Двигуни / '+label, label+': уточнити ремонт.', 'Повне маркування й опис завдання допоможуть визначити наступний крок.', '../../') +
       f'''<section class="section inner-content"><div><h2>Як визначити виконання</h2><p>{identity}</p><p>{note}</p></div><div><h2>Що підготувати для звернення</h2><p>Маркування двигуна, назву техніки або установки, короткий опис несправності, фото таблички та історію попереднього ремонту, якщо вони є.</p><p>Вартість, строк, випробування та доступність деталей узгоджуються після уточнення конкретного завдання.</p>{link('../../ushchilnennia/', 'Підбір ущільнень')}</div></section><section class="section soft-section"><h2>Підготуйте запит.</h2><p class="measure">Для деталі вкажіть вузол, кількість та артикул або фото, якщо вони відомі.</p>{link('../../kontakty/?engine='+query, 'Підготувати звернення')}</section>''')
 
-page('mahazyn','Магазин запчастин','Підбір прокладок, гумових кілець та ремкомплектів за запитом.',
- hero('Магазин','Запчастини для дизельних двигунів','Підбираємо прокладки, гумові ущільнювальні кільця та ремкомплекти за моделлю двигуна й вузлом.', request=('../kontakty/?type=parts#request-form', 'Підготувати запит на деталь')) + '''<section class="section"><div class="shop-intro"><div><h2>Підбір починається з точних даних.</h2><p>Вкажіть маркування двигуна та потрібний вузол. Артикул, сумісність, ціна й наявність уточнюються за запитом.</p></div><figure><img src="../assets/parts-illustration.webp" srcset="../assets/parts-illustration-720.webp 720w, ../assets/parts-illustration.webp 1752w" sizes="(max-width: 800px) 90vw, 42vw" alt="Ілюстрація гумових кілець і прокладок" width="1752" height="897" loading="lazy"><figcaption>Ілюстративне зображення, створене за допомогою ШІ</figcaption></figure></div><div class="service-list"><article><span class="service-index">01</span><div><h3>Гумові ущільнювальні кільця</h3><p>Підбір за двигуном, вузлом та характеристиками деталі.</p>''' + link('kiltsia/', 'Переглянути категорію') + '''</div></article><article><span class="service-index">02</span><div><h3>Прокладки</h3><p>Прокладки для двигунів; частину виробів підприємство виготовляє самостійно.</p>''' + link('prokladky/', 'Переглянути категорію') + '''</div></article><article><span class="service-index">03</span><div><h3>Ремкомплекти</h3><p>Склад і сумісність комплекту уточнюються за запитом.</p>''' + link('remkomplekty/', 'Переглянути категорію') + '''</div></article></div><p class="section-note">Приклади карток наведені для демонстрації структури магазину. Реальні артикулі, ціни, залишки та сумісність ще не надані.</p></section>''')
+page(
+    'mahazyn', 'Магазин запчастин', 'Підбір прокладок, гумових кілець та ремкомплектів за запитом.',
+    hero('Магазин', 'Запчастини для дизельних двигунів',
+         'Підбираємо прокладки, гумові ущільнювальні кільця та ремкомплекти за моделлю двигуна й вузлом.',
+         request=('../kontakty/?type=parts#request-form', 'Підготувати запит на деталь'))
+    + '<section class="section"><h2>Категорії запчастин</h2><p class="directory-note">Артикул, сумісність, ціну й наявність уточнюємо за запитом.</p>'
+    + parts_directory('../', '', include_kits=True)
+    + '<p class="section-note">У категоріях кілець і прокладок є демонстраційні картки для перегляду структури.</p></section>',
+    stylesheets=('catalog.css',),
+)
 
 categories = (
     ('kiltsia', 'Гумові ущільнювальні кільця',
@@ -48,20 +58,25 @@ for slug, title, guide, example, example_title in categories:
     category_request = '../../kontakty/?type=parts&item=' + quote(title) + '#request-form'
     body = hero('Магазин / ' + title, title, guide, '../../',
                 request=(category_request, 'Підготувати запит на підбір'))
-    body += '<section class="section"><h2>Що уточнюємо під час підбору</h2><p class="measure">Сумісність, ціну й наявність перевіряємо для конкретної деталі. Вкажіть кількість і місто доставки, якщо вони відомі.</p>'
+    _, _, _, asset, alt = next(part for part in PARTS if part[0] == slug)
+    media_layout = ' category-media' if asset else ''
+    body += f'<section class="section{media_layout}"><div><h2>Що уточнюємо під час підбору</h2><p class="directory-note">Сумісність, ціну й наявність перевіряємо для конкретної деталі. Вкажіть кількість і місто доставки, якщо вони відомі.</p>'
     if example:
         body += f'<div class="product-example"><h3>{example_title}</h3><p>Приклад оформлення картки. Артикул і сумісність очікують підтвердження.</p>{link(example + "/", "Переглянути приклад картки")}</div>'
+    body += '</div>'
+    if asset:
+        body += catalog_image('../../', asset, alt, 'category-photo')
     body += '</section>'
-    page('mahazyn/' + slug, title, guide, body)
+    page('mahazyn/' + slug, title, guide, body, stylesheets=('catalog.css',))
     if example:
         item_request = '../../../kontakty/?type=parts&item=' + quote(example_title) + '#request-form'
         page('mahazyn/' + slug + '/' + example, example_title + ' — приклад',
              'Приклад картки для підбору: ' + example_title.lower() + '. ' + guide.split('. ', 1)[0] + '.',
              hero('Магазин / ' + title + ' / Приклад', example_title,
-                  'Демонстраційна картка. Надішліть дані двигуна, щоб уточнити відповідну деталь.',
+                  'Демонстраційна картка. Підготуйте дані двигуна для підбору деталі.',
                   '../../../', request=(item_request, 'Підготувати запит на підбір')) +
              f'''<section class="section product-layout">
-<div><img src="../../../assets/parts-illustration.webp" srcset="../../../assets/parts-illustration-720.webp 720w, ../../../assets/parts-illustration.webp 1752w" sizes="(max-width: 800px) 90vw, 42vw" width="1752" height="897" loading="lazy" alt="Ілюстрація гумових кілець і прокладок"></div>
+<div>{catalog_image("../../../", asset, alt, "category-photo")}</div>
 <div><h2>Дані для підбору</h2><p>{escape(guide)}</p><dl><dt>Артикул</dt><dd>Потребує уточнення</dd><dt>Сумісність</dt><dd>Перевіряється за запитом</dd><dt>Ціна й наявність</dt><dd>Уточнюються за запитом</dd></dl>{link(item_request, 'Уточнити сумісність')}</div></section>''')
 
 page('yak-my-pratsiuiemo','Як ми працюємо','Етапи звернення і ремонту двигунів.',
@@ -130,7 +145,7 @@ for model, relative in model_paths.items():
     content = content.replace('У дослідженні зустрічаються різні виконання 1Д6', 'Серед виконань 1Д6 зустрічаються різні позначення')
     repair_query = '../../kontakty/?service=engine&engine=' + quote(model) + '#request-form'
     parts_query = '../../kontakty/?type=parts&engine=' + quote(model) + '#request-form'
-    content = re.sub(r'href="../../kontakty/(?:\?engine=[^"]+)?"', f'href="{repair_query}"', content)
+    content = re.sub(r'href="../../kontakty/(?:#request-form|\?engine=[^"]+)?"', f'href="{repair_query}"', content)
     safe_model = escape(model)
     info = f'''<section class="section inner-content engine-repair-detail"><div><h2>Як обговорити ремонт {safe_model}</h2><p>Повідомте точне маркування, назву техніки та що саме турбує. За можливості підготуйте фото таблички, відомості про напрацювання й попередні ремонти. Це допоможе визначити наступні кроки для вашого агрегату.</p><p>За описом підприємства, ремонт може включати розбирання, очищення, вимірювання деталей, відновлення або заміну несправних компонентів і складання. Склад робіт погоджується після оцінювання двигуна.</p></div><div><h2>Деталі та умови</h2><p>Для підбору прокладки, гумового кільця чи ремкомплекту потрібні модель і модифікація, вузол та, за наявності, артикул або фото. Сумісність і наявність перевіряються окремо.</p><p>Вартість і строк залежать від стану двигуна та потрібних деталей. Умови діагностики, випробувань і гарантії узгоджуються для конкретного замовлення.</p><a class="text-link" href="{parts_query}">Підготувати запит на деталь для {safe_model} <span aria-hidden="true">↗</span></a><p class="section-note"><a class="text-link" href="../../yak-my-pratsiuiemo/">Як проходить ремонт <span aria-hidden="true">↗</span></a></p></div></section>'''
     content = content.replace('</main>', info + '</main>')
@@ -182,6 +197,8 @@ for slug, model in engine_art.items():
 # Keep the same client-approved workflow on the homepage and the detail page.
 home_path = ROOT / 'index.html'
 home = home_path.read_text(encoding='utf-8')
+home = re.sub(r'<section class="section services(?: catalog-overview)?" id="services">.*?</section>',
+              lambda _: home_directory(), home, count=1, flags=re.S)
 home = re.sub(r'<section class="section repair-workflow" id="repair-workflow">.*?</section>', workflow(), home, count=1, flags=re.S)
 if 'id="repair-workflow"' not in home:
     home = re.sub(r'<section class="section inner-content"><div><h2>Як відбувається ремонт</h2>.*?</section>\s*<section class="section process">.*?</section>', workflow(), home, count=1, flags=re.S)
@@ -192,7 +209,7 @@ if 'id="workshop-overview"' in home:
     home = re.sub(r'<section class="section workshop-overview" id="workshop-overview">.*?</section>', lambda _: home_capabilities, home, count=1, flags=re.S)
 else:
     home = home.replace('<section class="section repair-workflow"', home_capabilities + '<section class="section repair-workflow"', 1)
-quick_form = '''<section class="section quick-feedback" id="quick-feedback"><div><h2>Потрібна консультація?</h2><p>Залиште ім’я та номер телефону, щоб підготувати запит щодо діагностики або ремонту.</p></div><form class="quick-form" data-callback-form><label>Ваше ім’я<input name="name" type="text" autocomplete="name" maxlength="100" required placeholder="Як до вас звертатися"></label><label>Номер телефону<input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="25" required placeholder="+380"></label><button class="button" type="submit">Підготувати звернення <span aria-hidden="true">↗</span></button><p class="callback-note">Локальний макет: заявка не надсилається. Текст можна скопіювати.</p><div class="callback-result" hidden><label>Текст звернення<textarea rows="3" readonly></textarea></label><button class="outline-button" type="button" data-copy-callback>Скопіювати текст</button><p role="status"></p></div></form></section>'''
+quick_form = '''<section class="section quick-feedback" id="quick-feedback"><div><h2>Потрібна консультація?</h2><p>Залиште ім’я та номер телефону, щоб підготувати запит щодо діагностики або ремонту.</p></div><form class="quick-form" data-callback-form><label>Ваше ім’я<input data-callback-name type="text" autocomplete="name" maxlength="100" required placeholder="Як до вас звертатися"></label><label>Номер телефону<input data-callback-phone type="tel" autocomplete="tel" inputmode="tel" maxlength="25" required placeholder="+380"></label><button class="button" type="submit" disabled>Підготувати текст <span aria-hidden="true">↗</span></button><p class="callback-note">Локальний макет: заявка не надсилається. Текст можна скопіювати.</p><div class="callback-result" hidden><label>Текст звернення<textarea rows="3" readonly></textarea></label><button class="outline-button" type="button" data-copy-callback>Скопіювати текст</button><p role="status"></p></div></form></section>'''
 if 'id="quick-feedback"' not in home:
     home = home.replace('</main><footer>', quick_form + '</main><footer>')
 home_path.write_text(home, encoding='utf-8')

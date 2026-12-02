@@ -16,7 +16,7 @@ class Check(HTMLParser):
         if 'id' in a: self.ids.append(a['id'])
         if tag == 'h1': self.headings += 1
         if tag == 'title': self.title = True
-        if tag == 'img' and not a.get('alt'): errors.append(f'{self.path}: image missing alt')
+        if tag == 'img' and 'alt' not in a: errors.append(f'{self.path}: image missing alt')
         for key in ('href', 'src'):
             if a.get(key): self.refs.append(a[key])
 

@@ -40,6 +40,10 @@ if (form) {
   const params = new URLSearchParams(location.search);
   const typeField = document.querySelector('#request-type');
   const modelField = document.querySelector('#request-engine');
+  const detailsField = document.querySelector('#request-description');
+  const requestText = document.querySelector('#request-text');
+  const result = document.querySelector('#request-result');
+  const requestStatus = document.querySelector('#request-status');
   const modelLabel = form.querySelector('label[for="request-engine"]');
   const service = params.get('service');
   const isParts = location.hash === '#parts' || params.get('type') === 'parts';
@@ -49,24 +53,32 @@ if (form) {
   function updateModelField() {
     const type = typeField.selectedOptions[0].dataset.service;
     const vehicleRequest = ['diagnostics', 'suspension', 'fuel', 'cooling'].includes(type);
-    modelLabel.textContent = vehicleRequest ? 'Марка й модель техніки або двигуна' : 'Модель або маркування двигуна';
+    modelLabel.textContent = vehicleRequest ? 'Марка й модель техніки (якщо відомо)' : 'Модель або маркування двигуна (якщо відомо)';
     modelField.placeholder = vehicleRequest ? 'Вкажіть марку та модель' : 'Наприклад, точне маркування двигуна';
   }
 
   updateModelField();
   typeField.addEventListener('change', updateModelField);
   if (params.has('engine')) modelField.value = params.get('engine').slice(0, 100);
-  if (params.has('item')) document.querySelector('#request-description').value = 'Потрібна деталь: ' + params.get('item').slice(0, 200);
+  if (params.has('item')) detailsField.value = 'Потрібна деталь: ' + params.get('item').slice(0, 200);
+  detailsField.addEventListener('input', () => detailsField.setCustomValidity(''));
   form.addEventListener('submit', event => {
     event.preventDefault();
     const type = typeField.value;
     const model = modelField.value.trim();
-    const details = document.querySelector('#request-description').value.trim();
-    if (!model || !details) return;
+    const details = detailsField.value.trim();
+    if (!details) {
+      detailsField.setCustomValidity('Опишіть несправність або вкажіть потрібну деталь.');
+      detailsField.reportValidity();
+      return;
+    }
     const subject = ['engine', 'parts'].includes(typeField.selectedOptions[0].dataset.service) ? 'Двигун' : 'Техніка або двигун';
-    document.querySelector('#request-text').value = `Вітаю! ${type}.\n${subject}: ${model}\nЗапит: ${details}`;
-    document.querySelector('#request-result').hidden = false;
+    const modelLine = model ? `\n${subject}: ${model}` : '';
+    requestText.value = `Вітаю! ${type}.${modelLine}\nЗапит: ${details}`;
+    result.hidden = false;
+    requestStatus.textContent = 'Текст готовий до копіювання.';
     document.querySelector('#copy-status').textContent = '';
+    requestText.focus();
   });
   document.querySelector('#copy-request').addEventListener('click', async () => {
     const field = document.querySelector('#request-text');
@@ -84,30 +96,34 @@ if (form) {
 
 // Local callback mockup: no personal data is sent or persisted.
 function setupCallbackForm(form) {
+  const nameField = form.querySelector('[data-callback-name]');
+  const phoneField = form.querySelector('[data-callback-phone]');
+  const submit = form.querySelector('button[type="submit"]');
   form.addEventListener('submit', event => {
     event.preventDefault();
-    const name = form.elements.name.value.trim();
-    const phone = form.elements.phone.value.trim();
+    const name = nameField.value.trim();
+    const phone = phoneField.value.trim();
     const digits = phone.replace(/\D/g, '');
     if (!name) {
-      form.elements.name.setCustomValidity('Вкажіть ваше ім’я.');
-      form.elements.name.reportValidity();
+      nameField.setCustomValidity('Вкажіть ваше ім’я.');
+      nameField.reportValidity();
       return;
     }
-    form.elements.name.setCustomValidity('');
+    nameField.setCustomValidity('');
     if (digits.length < 9 || digits.length > 15) {
-      form.elements.phone.setCustomValidity('Вкажіть номер телефону з 9–15 цифр.');
-      form.elements.phone.reportValidity();
+      phoneField.setCustomValidity('Вкажіть номер телефону з 9–15 цифр.');
+      phoneField.reportValidity();
       return;
     }
-    form.elements.phone.setCustomValidity('');
+    phoneField.setCustomValidity('');
     const result = form.querySelector('.callback-result');
     result.querySelector('textarea').value = `Вітаю! Мене звати ${name}. Прошу консультацію щодо діагностики або ремонту техніки. Телефон: ${phone}`;
     result.hidden = false;
     result.querySelector('[role="status"]').textContent = 'Звернення підготовлено, але ще не надіслано.';
   });
-  form.elements.name.addEventListener('input', () => form.elements.name.setCustomValidity(''));
-  form.elements.phone.addEventListener('input', () => form.elements.phone.setCustomValidity(''));
+  nameField.addEventListener('input', () => nameField.setCustomValidity(''));
+  phoneField.addEventListener('input', () => phoneField.setCustomValidity(''));
+  submit.disabled = false;
   form.querySelector('[data-copy-callback]').addEventListener('click', async () => {
     const field = form.querySelector('.callback-result textarea');
     const status = form.querySelector('.callback-result [role="status"]');
@@ -120,7 +136,7 @@ document.querySelectorAll('[data-callback-form]').forEach(setupCallbackForm);
 const popup = document.createElement('dialog');
 popup.className = 'callback-dialog';
 popup.setAttribute('aria-labelledby', 'callback-title');
-popup.innerHTML = `<div class="callback-dialog-inner"><button type="button" class="callback-close" aria-label="Закрити">×</button><h2 id="callback-title">Потрібна консультація?</h2><p class="callback-dialog-intro">Вітаємо! Допоможемо обговорити стан вашої техніки та можливість ремонту. Залиште ім’я та номер телефону.</p><form data-callback-form><label>Ваше ім’я<input name="name" autocomplete="name" maxlength="100" required placeholder="Як до вас звертатися"></label><label>Номер телефону<input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="25" required placeholder="+380"></label><button class="button" type="submit">Підготувати звернення <span aria-hidden="true">↗</span></button><p class="callback-note">Локальний макет: заявка не надсилається. Текст можна скопіювати.</p><div class="callback-result" hidden><label>Текст звернення<textarea rows="3" readonly></textarea></label><button class="outline-button" type="button" data-copy-callback>Скопіювати текст</button><p role="status"></p></div></form></div>`;
+popup.innerHTML = `<div class="callback-dialog-inner"><button type="button" class="callback-close" aria-label="Закрити">×</button><h2 id="callback-title">Потрібна консультація?</h2><p class="callback-dialog-intro">Вітаємо! Допоможемо обговорити стан вашої техніки та можливість ремонту. Залиште ім’я та номер телефону.</p><form data-callback-form><label>Ваше ім’я<input data-callback-name autocomplete="name" maxlength="100" required placeholder="Як до вас звертатися"></label><label>Номер телефону<input data-callback-phone type="tel" autocomplete="tel" inputmode="tel" maxlength="25" required placeholder="+380"></label><button class="button" type="submit" disabled>Підготувати текст <span aria-hidden="true">↗</span></button><p class="callback-note">Локальний макет: заявка не надсилається. Текст можна скопіювати.</p><div class="callback-result" hidden><label>Текст звернення<textarea rows="3" readonly></textarea></label><button class="outline-button" type="button" data-copy-callback>Скопіювати текст</button><p role="status"></p></div></form></div>`;
 document.body.append(popup);
 setupCallbackForm(popup.querySelector('form'));
 popup.querySelector('.callback-close').addEventListener('click', () => popup.close());
