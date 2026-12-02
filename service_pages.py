@@ -1,6 +1,6 @@
 """Content and shared layout for the truck workshop services."""
 from html import escape
-from catalog_media import catalog_image, directory_item, parts_directory
+from catalog_media import catalog_image, directory_item, hero_backdrop, parts_directory
 
 
 SERVICES = {
@@ -107,9 +107,11 @@ def service_hero(prefix, heading, intro, request, parent=None, image_key=None):
         trail += '<a href="../">Послуги</a> / '
     trail += escape(parent or 'Послуги')
     image = catalog_image(prefix, image_key, SERVICE_IMAGES[image_key], 'service-hero-image', lazy=False) if image_key else ''
-    layout = ' service-hero-layout' if image else ' catalog-hero catalog-hero--services'
-    action = 'Описати несправність' if image else 'Переглянути послуги'
-    arrow = '↗' if image else '↓'
+    layout = ' service-hero-layout' if image else ' catalog-hero'
+    if not image:
+        image = hero_backdrop(prefix, 'services')
+    action = 'Описати несправність' if image_key else 'Переглянути послуги'
+    arrow = '↗' if image_key else '↓'
     return f'''<section class="inner-hero service-hero{layout}"><div class="inner-wrap">
   <nav class="breadcrumbs" aria-label="Шлях до сторінки">{trail}</nav>
   <h1>{escape(heading)}</h1>
@@ -123,7 +125,8 @@ def service_links(slugs, prefix, asset_prefix, *, show_images=True, show_summary
         directory_item(
             f'{prefix}{slug}/', SERVICES[slug].get('short', SERVICES[slug]['name']),
             SERVICES[slug]['summary'] if show_summary else '',
-            catalog_image(asset_prefix, SERVICES[slug]['type']) if show_images else '',
+            catalog_image(asset_prefix, SERVICES[slug]['type'],
+                          SERVICE_IMAGES[SERVICES[slug]['type']], decorative=True) if show_images else '',
         )
         for slug in slugs
     ) + '</ul>'

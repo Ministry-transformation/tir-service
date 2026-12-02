@@ -19,6 +19,8 @@ class Check(HTMLParser):
         if tag == 'img' and 'alt' not in a: errors.append(f'{self.path}: image missing alt')
         for key in ('href', 'src'):
             if a.get(key): self.refs.append(a[key])
+        if a.get('srcset'):
+            self.refs.extend(candidate.split()[0] for candidate in a['srcset'].split(',') if candidate.strip())
 
 documents = {}
 for path in pages:
