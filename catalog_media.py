@@ -11,6 +11,7 @@ PARTS = (
 )
 
 HERO_MEDIA = {
+    'home': ('workshop', 'Дизельний двигун на стенді в ремонтній майстерні'),
     'services': ('catalog/services-hero', 'Вантажівка з піднятою кабіною в ремонтному боксі'),
     'engines': ('catalog/engines-hero', 'Дизельний двигун вантажівки на сервісному стенді'),
     'about': ('catalog/workshop-about', 'Ремонтний бокс із підйомним обладнанням і двигуном на стенді'),
@@ -22,25 +23,32 @@ HERO_MEDIA = {
 }
 
 
+def web_image(path, alt, width, height, *, variants, sizes, css_class=None, lazy=True, decorative=False):
+    source_set = ', '.join(f'{path}-{size}.webp {size}w' for size in variants)
+    style = f' class="{css_class}"' if css_class else ''
+    loading = ' loading="lazy" decoding="async"' if lazy else ' fetchpriority="high"'
+    alt_text = '' if decorative else escape(alt, quote=True)
+    return (
+        f'<img{style} src="{path}.webp" srcset="{source_set}, {path}.webp {width}w" '
+        f'sizes="{sizes}" width="{width}" height="{height}" alt="{alt_text}"{loading}>'
+    )
+
+
 def catalog_image(prefix, asset, alt, css_class='directory-image', *, lazy=True, decorative=False):
-    loading = ' loading="lazy"' if lazy else ''
-    hidden = ' aria-hidden="true"' if decorative else ''
-    return (
-        f'<img class="{css_class}" src="{prefix}assets/catalog/{asset}.webp" '
-        f'width="480" height="480" alt="{escape(alt, quote=True)}"{hidden}{loading} decoding="async">'
-    )
+    sizes = {
+        'directory-image': '(max-width: 700px) 56px, (max-width: 1150px) 8vw, 92px',
+        'category-photo': '(max-width: 720px) 280px, 300px',
+        'service-hero-image': '(max-width: 420px) 90vw, (max-width: 720px) 380px, (max-width: 1400px) 31vw, 440px',
+    }
+    return web_image(f'{prefix}assets/catalog/{asset}', alt, 480, 480, variants=(112, 224),
+                     sizes=sizes[css_class], css_class=css_class, lazy=lazy, decorative=decorative)
 
 
-def hero_backdrop(prefix, key):
+def hero_backdrop(prefix, key, css_class='catalog-hero-media'):
     asset, alt = HERO_MEDIA[key]
-    mobile_width, width, height = (720, 1752, 897) if key == 'parts' else (960, 1774, 887)
-    src = f'{prefix}assets/{asset}'
-    return (
-        '<picture class="catalog-hero-media">'
-        f'<source media="(max-width: 720px)" srcset="{src}-{mobile_width}.webp">'
-        f'<img src="{src}.webp" alt="{escape(alt, quote=True)}" width="{width}" height="{height}" decoding="async">'
-        '</picture>'
-    )
+    width, height = (1752, 897) if key == 'parts' else (1774, 887)
+    image = web_image(f'{prefix}assets/{asset}', alt, width, height, variants=(640, 1100), sizes='100vw', lazy=False)
+    return f'<picture class="{css_class}">{image}</picture>'
 
 
 def directory_item(url, title, summary, image=''):

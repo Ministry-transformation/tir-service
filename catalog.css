@@ -1,16 +1,18 @@
 .inner-hero.catalog-hero {
-  --catalog-wash: linear-gradient(90deg, #e9ede9 6%, rgb(233 237 233 / 96%) 41%, rgb(233 237 233 / 88%) 62%, rgb(233 237 233 / 18%) 100%);
+  --catalog-bg: #e9ede9;
+  --catalog-wash: linear-gradient(90deg, var(--catalog-bg) 16%, rgb(233 237 233 / 98%) 41%, rgb(233 237 233 / 87%) 58%, transparent 88%);
   min-height: clamp(360px, 34vw, 460px);
   position: relative;
   isolation: isolate;
   display: grid;
   align-items: center;
-  background-color: #e9ede9;
+  background-color: var(--catalog-bg);
 }
 
 html[data-design="2"] .inner-hero.catalog-hero {
-  --catalog-wash: linear-gradient(90deg, #1d2b29 6%, rgb(29 43 41 / 96%) 40%, rgb(29 43 41 / 76%) 61%, rgb(29 43 41 / 21%) 100%);
-  background-color: #1d2b29;
+  --catalog-bg: #1d2b29;
+  --catalog-wash: linear-gradient(90deg, var(--catalog-bg) 16%, rgb(29 43 41 / 98%) 41%, rgb(29 43 41 / 85%) 58%, transparent 88%);
+  background-color: var(--catalog-bg);
 }
 
 .catalog-hero-media,
@@ -22,7 +24,7 @@ html[data-design="2"] .inner-hero.catalog-hero {
 
 .catalog-hero-media {
   display: block;
-  z-index: -2;
+  z-index: 0;
 }
 
 .catalog-hero-media img {
@@ -35,11 +37,13 @@ html[data-design="2"] .inner-hero.catalog-hero {
 
 .catalog-hero::before {
   content: "";
-  z-index: -1;
+  z-index: 1;
   background: var(--catalog-wash);
 }
 
 .catalog-hero .inner-wrap {
+  position: relative;
+  z-index: 2;
   max-width: min(62%, 860px);
 }
 
@@ -48,21 +52,33 @@ html[data-design="2"] .inner-hero.catalog-hero {
 }
 
 @media (max-width: 720px) {
-  .inner-hero.catalog-hero {
-    --catalog-wash: linear-gradient(90deg, rgb(233 237 233 / 98%), rgb(233 237 233 / 86%));
-    min-height: 0;
-  }
-
-  .catalog-hero-media img {
-    object-position: 72% center;
-  }
-
+  .inner-hero.catalog-hero,
   html[data-design="2"] .inner-hero.catalog-hero {
-    --catalog-wash: linear-gradient(90deg, rgb(29 43 41 / 98%), rgb(29 43 41 / 81%));
+    min-height: 0;
+    padding-inline: 0;
+    padding-bottom: 0;
+  }
+
+  .catalog-hero::before {
+    display: none;
+  }
+
+  .catalog-hero-media {
+    position: relative;
+    inset: auto;
+    height: clamp(148px, 42vw, 260px);
+  }
+
+  .catalog-hero-media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(var(--catalog-bg), transparent 34%);
   }
 
   .catalog-hero .inner-wrap {
     max-width: 100%;
+    padding: 0 5% 22px;
   }
 }
 

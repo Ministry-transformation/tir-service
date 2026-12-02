@@ -4,8 +4,9 @@ from urllib.parse import quote
 from html import escape
 import os
 import re
+from pathlib import Path
 from repair_steps import workflow
-from catalog_media import PARTS, catalog_image, parts_directory
+from catalog_media import PARTS, catalog_image, hero_backdrop, parts_directory, web_image
 from service_pages import home_directory
 from build_pages import page, hero, link, ROOT, model_paths
 
@@ -179,9 +180,10 @@ for slug, (filename, alt, caption, author, source, license_name, license_url) in
     if slug == 'cummins-isle-350':
         generic = '''<figure class="generic-engine-image"><img src="../../generic-diesel-illustration.png" alt="Ілюстрація дизельного двигуна в майстерні" loading="lazy" width="1672" height="941"><figcaption>Ілюстрація, створена ШІ: не фотографія цієї моделі або майстерні</figcaption></figure>'''
         content = content.replace(generic, '')
-    change_note = 'оригінальне зображення' if filename == '1d12-tu2.jpg' else 'зображення зменшено'
     width, height = photo_dimensions[filename]
-    figure = f'''<figure class="verified-photo"><img src="../../assets/verified/{filename}" alt="{escape(alt)}" width="{width}" height="{height}" loading="lazy"><figcaption>{escape(caption)} Фото: {escape(author)}, <a href="{source}">Wikimedia Commons</a>, <a href="{license_url}">{license_name}</a>; {change_note}.</figcaption></figure>'''
+    image = web_image(f'../../assets/verified/{Path(filename).stem}', alt, width, height, variants=(560,),
+                      sizes=f'(max-width: {round(width / .9)}px) 90vw, {width}px')
+    figure = f'''<figure class="verified-photo">{image}<figcaption>{escape(caption)} Фото: {escape(author)}, <a href="{source}">Wikimedia Commons</a>, <a href="{license_url}">{license_name}</a>. Розміри й формат адаптовано для вебу.</figcaption></figure>'''
     content = content.replace('</main>', figure + '</main>')
     target.write_text(content, encoding='utf-8')
 
@@ -203,13 +205,17 @@ for slug, (model, description) in engine_art.items():
     target = ROOT / 'dvyhuny' / slug / 'index.html'
     content = target.read_text(encoding='utf-8')
     content = re.sub(r'<figure class="generic-engine-image">.*?</figure>', '', content, flags=re.S)
-    picture = f'''<figure class="engine-art"><img src="../../assets/generated-engines/{slug}.jpg" alt="Ілюстрація: {escape(description, quote=True)}" width="1536" height="1024" loading="lazy"><figcaption>Ілюстрація для ознайомлення; вигляд двигуна {escape(model)} може відрізнятися.</figcaption></figure>'''
+    image = web_image(f'../../assets/generated-engines/{slug}', f'Ілюстрація: {description}', 1200, 800,
+                      variants=(560,), sizes='(max-width: 1167px) 90vw, 1050px')
+    picture = f'''<figure class="engine-art">{image}<figcaption>Ілюстрація для ознайомлення; вигляд двигуна {escape(model)} може відрізнятися.</figcaption></figure>'''
     content = content.replace('</main>', picture + '</main>')
     target.write_text(content, encoding='utf-8')
 
 # Keep the same client-approved workflow on the homepage and the detail page.
 home_path = ROOT / 'index.html'
 home = home_path.read_text(encoding='utf-8')
+home = re.sub(r'<picture class="hero-photo">.*?</picture>',
+              lambda _: hero_backdrop('', 'home', 'hero-photo'), home, count=1, flags=re.S)
 home = re.sub(r'<section class="section services(?: catalog-overview)?" id="services">.*?</section>',
               lambda _: home_directory(), home, count=1, flags=re.S)
 home = re.sub(r'<section class="section repair-workflow" id="repair-workflow">.*?</section>', workflow(), home, count=1, flags=re.S)
