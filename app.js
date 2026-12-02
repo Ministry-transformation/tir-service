@@ -44,6 +44,7 @@ if (form) {
   const requestText = document.querySelector('#request-text');
   const result = document.querySelector('#request-result');
   const requestStatus = document.querySelector('#request-status');
+  const copyStatus = document.querySelector('#copy-status');
   const modelLabel = form.querySelector('label[for="request-engine"]');
   const service = params.get('service');
   const isParts = location.hash === '#parts' || params.get('type') === 'parts';
@@ -61,7 +62,12 @@ if (form) {
   typeField.addEventListener('change', updateModelField);
   if (params.has('engine')) modelField.value = params.get('engine').slice(0, 100);
   if (params.has('item')) detailsField.value = 'Потрібна деталь: ' + params.get('item').slice(0, 200);
-  detailsField.addEventListener('input', () => detailsField.setCustomValidity(''));
+  form.addEventListener('input', () => {
+    detailsField.setCustomValidity('');
+    result.hidden = true;
+    requestStatus.textContent = '';
+    copyStatus.textContent = '';
+  });
   form.addEventListener('submit', event => {
     event.preventDefault();
     const type = typeField.value;
@@ -77,19 +83,18 @@ if (form) {
     requestText.value = `Вітаю! ${type}.${modelLine}\nЗапит: ${details}`;
     result.hidden = false;
     requestStatus.textContent = 'Текст готовий до копіювання.';
-    document.querySelector('#copy-status').textContent = '';
+    copyStatus.textContent = '';
     requestText.focus();
   });
   document.querySelector('#copy-request').addEventListener('click', async () => {
     const field = document.querySelector('#request-text');
-    const status = document.querySelector('#copy-status');
     try {
       await navigator.clipboard.writeText(field.value);
-      status.textContent = 'Текст скопійовано. Заявку не надіслано.';
+      copyStatus.textContent = 'Текст скопійовано. Заявку не надіслано.';
     } catch {
       field.focus();
       field.select();
-      status.textContent = 'Не вдалося скопіювати автоматично. Скопіюйте виділений текст вручну.';
+      copyStatus.textContent = 'Не вдалося скопіювати автоматично. Скопіюйте виділений текст вручну.';
     }
   });
 }
@@ -99,6 +104,9 @@ function setupCallbackForm(form) {
   const nameField = form.querySelector('[data-callback-name]');
   const phoneField = form.querySelector('[data-callback-phone]');
   const submit = form.querySelector('button[type="submit"]');
+  const result = form.querySelector('.callback-result');
+  const field = result.querySelector('textarea');
+  const status = result.querySelector('[role="status"]');
   form.addEventListener('submit', event => {
     event.preventDefault();
     const name = nameField.value.trim();
@@ -110,23 +118,25 @@ function setupCallbackForm(form) {
       return;
     }
     nameField.setCustomValidity('');
-    if (digits.length < 9 || digits.length > 15) {
-      phoneField.setCustomValidity('Вкажіть номер телефону з 9–15 цифр.');
+    if (!/^\+?[\d\s().-]+$/.test(phone) || digits.length < 9 || digits.length > 15) {
+      phoneField.setCustomValidity('Введіть 9–15 цифр номера телефону.');
       phoneField.reportValidity();
       return;
     }
     phoneField.setCustomValidity('');
-    const result = form.querySelector('.callback-result');
-    result.querySelector('textarea').value = `Вітаю! Мене звати ${name}. Прошу консультацію щодо діагностики або ремонту техніки. Телефон: ${phone}`;
+    field.value = `Вітаю! Мене звати ${name}. Прошу консультацію щодо діагностики або ремонту техніки. Телефон: ${phone}`;
     result.hidden = false;
-    result.querySelector('[role="status"]').textContent = 'Звернення підготовлено, але ще не надіслано.';
+    status.textContent = 'Текст готовий до копіювання.';
+    field.focus();
   });
-  nameField.addEventListener('input', () => nameField.setCustomValidity(''));
-  phoneField.addEventListener('input', () => phoneField.setCustomValidity(''));
+  form.addEventListener('input', () => {
+    nameField.setCustomValidity('');
+    phoneField.setCustomValidity('');
+    result.hidden = true;
+    status.textContent = '';
+  });
   submit.disabled = false;
-  form.querySelector('[data-copy-callback]').addEventListener('click', async () => {
-    const field = form.querySelector('.callback-result textarea');
-    const status = form.querySelector('.callback-result [role="status"]');
+  result.querySelector('[data-copy-callback]').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(field.value); status.textContent = 'Текст скопійовано. Заявку не надіслано.'; }
     catch { field.focus(); field.select(); status.textContent = 'Скопіюйте виділений текст вручну.'; }
   });
@@ -147,7 +157,7 @@ try {
   if (!sessionStorage.getItem('tirPopupShown')) {
     let ready = false;
     const showWhenAppropriate = () => {
-      if (!ready || document.hidden || document.activeElement?.closest('form')) return;
+      if (!ready || document.hidden || document.activeElement?.closest('form,input,select,textarea')) return;
       if (typeof popup.showModal === 'function' && !popup.open && !sessionStorage.getItem('tirPopupShown')) {
         popup.showModal();
         sessionStorage.setItem('tirPopupShown', '1');

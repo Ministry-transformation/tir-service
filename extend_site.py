@@ -1,4 +1,5 @@
 """Build additional local-preview routes using the existing shared page layout."""
+from hashlib import sha256
 from urllib.parse import quote
 from html import escape
 import os
@@ -240,6 +241,20 @@ about_path.write_text(about.replace('</main>', about_details + '</main>'), encod
 
 # Keep the customer-facing presentation neutral while retaining provenance
 # and exact-model limitations in research-input/РЕЄСТР-ФОТО-2026.md.
+asset_versions = {
+    asset.name: sha256(asset.read_bytes()).hexdigest()[:12]
+    for pattern in ('*.css', '*.js')
+    for asset in ROOT.glob(pattern)
+}
+asset_ref = re.compile(r'((?:href|src)="(?:\.\./)*)([^"/?]+\.(?:css|js))(?:\?v=[0-9a-f]+)?(?=")')
+
+
+def version_asset(match):
+    prefix, name = match.groups()
+    version = asset_versions.get(name)
+    return f'{prefix}{name}?v={version}' if version else match[0]
+
+
 for html_path in ROOT.rglob('index.html'):
     html = html_path.read_text(encoding='utf-8')
     prefix = '../' * len(html_path.parent.relative_to(ROOT).parts)
@@ -253,4 +268,4 @@ for html_path in ROOT.rglob('index.html'):
     html = re.sub(r'<figcaption>Ілюстрація для ознайомлення; вигляд двигуна [^<]+ може відрізнятися\.</figcaption>', '', html)
     html = html.replace('<figcaption>Ілюстрація для ознайомлення.</figcaption>', '')
     html = html.replace('<p class="section-note">Ілюстрація не зображує конкретний товар.</p>', '')
-    html_path.write_text(html, encoding='utf-8')
+    html_path.write_text(asset_ref.sub(version_asset, html), encoding='utf-8')

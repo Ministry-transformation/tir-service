@@ -3,12 +3,14 @@
 .design-switch button{appearance:none;border:0;background:transparent;color:#34434a;padding:9px 10px;font:700 11px/1.2 Manrope,Arial,sans-serif;white-space:nowrap;cursor:pointer}
 .design-switch button[aria-pressed="true"]{background:#1c272d;color:white}
 .design-switch button:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
-@media(max-width:1050px){.header{height:auto;min-height:82px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px;gap:14px}.header nav{gap:18px}.header-link{display:none}}
+.header nav a,.header .header-link{display:inline-flex;align-items:center;min-height:44px}
+.design-switch button{min-height:44px}
+@media(max-width:1080px){.header{height:auto;min-height:82px;padding-top:12px;padding-bottom:12px;gap:14px}.header nav{gap:18px}.header .header-link{display:none}}
 .header nav :is([aria-current="page"],[data-current-section]){text-decoration:underline;text-underline-offset:.35em}
 .header .header-link{padding:10px 12px;border:1px solid currentColor}
 .header .header-link:hover{text-decoration:underline;text-underline-offset:.2em}
 html[data-design="2"] .header .header-link span{color:#ffbd83}
-@media(max-width:650px){
+@media(max-width:760px){
   .header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px}
   .header .brand{min-width:0;font-size:11px;gap:8px}
   .header .brand > span:last-child{text-wrap:balance}
@@ -69,8 +71,6 @@ html[data-design="1"] .hero-bottom{width:100%;background:rgba(233,237,233,.9)}
 
 /* Keep navigation tappable and avoid overlapping the hero footer on phones. */
 @media(max-width:650px){
-  .header nav a{display:inline-flex;align-items:center;min-height:44px}
-  .design-switch button{min-height:44px}
   .hero-actions{gap:18px;margin-top:28px}
   .engine-grid span{overflow-wrap:anywhere}
   html[data-design="1"] .hero,html[data-design="2"] .hero{min-height:0}
