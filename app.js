@@ -14,8 +14,12 @@ designButtons.forEach(button => button.addEventListener('click', () => setDesign
 setDesign(document.documentElement.dataset.design || '1');
 const engines = [...document.querySelectorAll('#engine-list span')];
 const empty = document.querySelector('#no-results');
-const normalize = value => value.toLocaleLowerCase('uk').replace(/[\s\-–—]/g, '').replace(/в/g, 'v').replace(/д/g, 'd');
-if (input && empty) input.addEventListener('input', () => {
+const searchStatus = document.querySelector('#engine-search-status');
+const transliteration = { а:'a', б:'b', в:'v', д:'d', з:'z', к:'k', м:'m', р:'r', т:'t', у:'u', я:'ya' };
+const normalize = value => value.toLocaleLowerCase('uk')
+  .replace(/[абвдзкмртуя]/g, letter => transliteration[letter])
+  .replace(/[^\p{L}\p{N}]/gu, '');
+function filterEngines() {
   const query = normalize(input.value);
   let visible = 0;
   engines.forEach(engine => {
@@ -24,21 +28,43 @@ if (input && empty) input.addEventListener('input', () => {
     if (match) visible++;
   });
   empty.hidden = visible > 0;
-});
+  if (searchStatus) searchStatus.textContent = query ? `Знайдено: ${visible} із ${engines.length}` : '';
+}
+if (input && empty) {
+  input.addEventListener('input', filterEngines);
+  filterEngines();
+}
 
 const form = document.querySelector('#request-form');
 if (form) {
   const params = new URLSearchParams(location.search);
-  if (location.hash === '#parts' || params.get('type') === 'parts') document.querySelector('#request-type').value = 'Підбір деталі';
-  if (params.has('engine')) document.querySelector('#request-engine').value = params.get('engine').slice(0, 100);
+  const typeField = document.querySelector('#request-type');
+  const modelField = document.querySelector('#request-engine');
+  const modelLabel = form.querySelector('label[for="request-engine"]');
+  const service = params.get('service');
+  const isParts = location.hash === '#parts' || params.get('type') === 'parts';
+  const selected = [...typeField.options].find(option => option.dataset.service === (isParts ? 'parts' : service));
+  if (selected) typeField.value = selected.value;
+
+  function updateModelField() {
+    const type = typeField.selectedOptions[0].dataset.service;
+    const vehicleRequest = ['diagnostics', 'suspension', 'fuel', 'cooling'].includes(type);
+    modelLabel.textContent = vehicleRequest ? 'Марка й модель техніки або двигуна' : 'Модель або маркування двигуна';
+    modelField.placeholder = vehicleRequest ? 'Вкажіть марку та модель' : 'Наприклад, точне маркування двигуна';
+  }
+
+  updateModelField();
+  typeField.addEventListener('change', updateModelField);
+  if (params.has('engine')) modelField.value = params.get('engine').slice(0, 100);
   if (params.has('item')) document.querySelector('#request-description').value = 'Потрібна деталь: ' + params.get('item').slice(0, 200);
   form.addEventListener('submit', event => {
     event.preventDefault();
-    const type = document.querySelector('#request-type').value;
-    const model = document.querySelector('#request-engine').value.trim();
+    const type = typeField.value;
+    const model = modelField.value.trim();
     const details = document.querySelector('#request-description').value.trim();
     if (!model || !details) return;
-    document.querySelector('#request-text').value = `Вітаю! ${type}.\nДвигун: ${model}\nЗапит: ${details}`;
+    const subject = ['engine', 'parts'].includes(typeField.selectedOptions[0].dataset.service) ? 'Двигун' : 'Техніка або двигун';
+    document.querySelector('#request-text').value = `Вітаю! ${type}.\n${subject}: ${model}\nЗапит: ${details}`;
     document.querySelector('#request-result').hidden = false;
     document.querySelector('#copy-status').textContent = '';
   });
@@ -76,7 +102,7 @@ function setupCallbackForm(form) {
     }
     form.elements.phone.setCustomValidity('');
     const result = form.querySelector('.callback-result');
-    result.querySelector('textarea').value = `Вітаю! Мене звати ${name}. Прошу консультацію щодо ремонту двигуна. Телефон: ${phone}`;
+    result.querySelector('textarea').value = `Вітаю! Мене звати ${name}. Прошу консультацію щодо діагностики або ремонту техніки. Телефон: ${phone}`;
     result.hidden = false;
     result.querySelector('[role="status"]').textContent = 'Звернення підготовлено, але ще не надіслано.';
   });
@@ -94,7 +120,7 @@ document.querySelectorAll('[data-callback-form]').forEach(setupCallbackForm);
 const popup = document.createElement('dialog');
 popup.className = 'callback-dialog';
 popup.setAttribute('aria-labelledby', 'callback-title');
-popup.innerHTML = `<div class="callback-dialog-inner"><button type="button" class="callback-close" aria-label="Закрити">×</button><h2 id="callback-title">Потрібна консультація?</h2><p class="callback-dialog-intro">Вітаємо! Допоможемо обговорити ремонт вашого двигуна. Залиште ім’я та номер телефону.</p><form data-callback-form><label>Ваше ім’я<input name="name" autocomplete="name" maxlength="100" required placeholder="Як до вас звертатися"></label><label>Номер телефону<input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="25" required placeholder="+380"></label><button class="button" type="submit">Підготувати звернення <span aria-hidden="true">↗</span></button><p class="callback-note">Локальний макет: заявка не надсилається. Текст можна скопіювати.</p><div class="callback-result" hidden><label>Текст звернення<textarea rows="3" readonly></textarea></label><button class="outline-button" type="button" data-copy-callback>Скопіювати текст</button><p role="status"></p></div></form></div>`;
+popup.innerHTML = `<div class="callback-dialog-inner"><button type="button" class="callback-close" aria-label="Закрити">×</button><h2 id="callback-title">Потрібна консультація?</h2><p class="callback-dialog-intro">Вітаємо! Допоможемо обговорити стан вашої техніки та можливість ремонту. Залиште ім’я та номер телефону.</p><form data-callback-form><label>Ваше ім’я<input name="name" autocomplete="name" maxlength="100" required placeholder="Як до вас звертатися"></label><label>Номер телефону<input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="25" required placeholder="+380"></label><button class="button" type="submit">Підготувати звернення <span aria-hidden="true">↗</span></button><p class="callback-note">Локальний макет: заявка не надсилається. Текст можна скопіювати.</p><div class="callback-result" hidden><label>Текст звернення<textarea rows="3" readonly></textarea></label><button class="outline-button" type="button" data-copy-callback>Скопіювати текст</button><p role="status"></p></div></form></div>`;
 document.body.append(popup);
 setupCallbackForm(popup.querySelector('form'));
 popup.querySelector('.callback-close').addEventListener('click', () => popup.close());
