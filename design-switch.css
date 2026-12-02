@@ -51,7 +51,7 @@ html[data-design="2"] .repair-workflow .workflow-icon{color:#f0b382}
 html[data-design="2"] .repair-workflow .workflow-list li,html[data-design="2"] .repair-workflow .workflow-note{border-color:#73877f}
 html[data-design="2"] .contact{background:#e4e8df}
 html[data-design="2"] .quick-feedback{background:#eee9df}
-html[data-design="2"] .inner-hero{background:#263733;color:#fff;padding-top:75px;padding-bottom:85px}
+html[data-design="2"] .inner-hero{background-color:#263733;color:#fff;padding-top:75px;padding-bottom:85px}
 html[data-design="2"] .inner-hero .breadcrumbs,html[data-design="2"] .inner-hero .inner-intro{color:#e0e9e3}
 html[data-design="2"] .soft-section,html[data-design="2"] .technical-facts,html[data-design="2"] .workshop-details{background:#e4e8df}
 html[data-design="2"] footer{background:#1c2927;color:#d8e2dc}

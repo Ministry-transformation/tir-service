@@ -1,3 +1,60 @@
+.catalog-hero--services {
+  --catalog-photo: url("assets/catalog/services-hero.webp");
+}
+
+.catalog-hero--engines {
+  --catalog-photo: url("assets/catalog/engines-hero.webp");
+}
+
+.inner-hero.catalog-hero {
+  --catalog-wash: linear-gradient(90deg, #e9ede9 6%, rgb(233 237 233 / 96%) 41%, rgb(233 237 233 / 88%) 62%, rgb(233 237 233 / 18%) 100%);
+  min-height: clamp(360px, 34vw, 460px);
+  display: grid;
+  align-items: center;
+  background-color: #e9ede9;
+  background-image: var(--catalog-wash), var(--catalog-photo);
+  background-position: center, center 52%;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+html[data-design="2"] .inner-hero.catalog-hero {
+  --catalog-wash: linear-gradient(90deg, #1d2b29 6%, rgb(29 43 41 / 96%) 40%, rgb(29 43 41 / 76%) 61%, rgb(29 43 41 / 21%) 100%);
+  background-color: #1d2b29;
+}
+
+.catalog-hero .inner-wrap {
+  max-width: min(62%, 860px);
+}
+
+.catalog-hero h1 {
+  text-wrap: balance;
+}
+
+@media (max-width: 720px) {
+  .catalog-hero--services {
+    --catalog-photo: url("assets/catalog/services-hero-960.webp");
+  }
+
+  .catalog-hero--engines {
+    --catalog-photo: url("assets/catalog/engines-hero-960.webp");
+  }
+
+  .inner-hero.catalog-hero {
+    --catalog-wash: linear-gradient(90deg, rgb(233 237 233 / 98%), rgb(233 237 233 / 86%));
+    min-height: 0;
+    background-position: center, 72% center;
+  }
+
+  html[data-design="2"] .inner-hero.catalog-hero {
+    --catalog-wash: linear-gradient(90deg, rgb(29 43 41 / 98%), rgb(29 43 41 / 81%));
+  }
+
+  .catalog-hero .inner-wrap {
+    max-width: 100%;
+  }
+}
+
 .catalog-overview {
   padding-block: clamp(52px, 7vw, 94px);
 }

@@ -107,7 +107,7 @@ def service_hero(prefix, heading, intro, request, parent=None, image_key=None):
         trail += '<a href="../">Послуги</a> / '
     trail += escape(parent or 'Послуги')
     image = catalog_image(prefix, image_key, SERVICE_IMAGES[image_key], 'service-hero-image', lazy=False) if image_key else ''
-    layout = ' service-hero-layout' if image else ''
+    layout = ' service-hero-layout' if image else ' catalog-hero catalog-hero--services'
     action = 'Описати несправність' if image else 'Переглянути послуги'
     arrow = '↗' if image else '↓'
     return f'''<section class="inner-hero service-hero{layout}"><div class="inner-wrap">
