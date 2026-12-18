@@ -41,7 +41,7 @@ page(
          request=('../kontakty/?type=parts#request-form', 'Підготувати запит на деталь'), backdrop='parts')
     + '<section class="section"><h2>Категорії запчастин</h2><p class="directory-note">Артикул, сумісність, ціну й наявність уточнюємо за запитом.</p>'
     + parts_directory('../', '', include_kits=True)
-    + '<p class="section-note">У категоріях кілець і прокладок є демонстраційні картки для перегляду структури.</p></section>',
+    + '<p class="section-note">У категоріях представлені демонстраційні картки для перегляду структури.</p></section>',
     stylesheets=('catalog.css',),
 )
 
@@ -54,7 +54,7 @@ categories = (
      'prokladka-pryklad', 'Прокладка двигуна'),
     ('remkomplekty', 'Ремкомплекти для двигунів',
      'Вкажіть модифікацію двигуна, вузол і кількість комплектів. Потрібний склад та сумісність уточнюються після підбору.',
-     None, None),
+     'remkomplekt-pryklad', 'Ремкомплект для двигуна'),
 )
 for slug, title, guide, example, example_title in categories:
     category_request = '../../kontakty/?type=parts&item=' + quote(title) + '#request-form'
@@ -79,7 +79,7 @@ for slug, title, guide, example, example_title in categories:
                   '../../../', request=(item_request, 'Підготувати запит на підбір')) +
              f'''<section class="section product-layout">
 <div>{catalog_image("../../../", asset, alt, "category-photo")}</div>
-<div><h2>Дані для підбору</h2><p>{escape(guide)}</p><dl><dt>Артикул</dt><dd>Потребує уточнення</dd><dt>Сумісність</dt><dd>Перевіряється за запитом</dd><dt>Ціна й наявність</dt><dd>Уточнюються за запитом</dd></dl>{link(item_request, 'Уточнити сумісність')}</div></section>''')
+<div><h2>Дані для підбору</h2><p>{escape(guide)}</p><dl><dt>Артикул</dt><dd>Потребує уточнення</dd><dt>Сумісність і вузол</dt><dd>Перевіряються за запитом</dd><dt>Розмір або склад комплекту</dt><dd>Потребує уточнення</dd><dt>Ціна й наявність</dt><dd>Уточнюються за запитом</dd></dl>{link(item_request, 'Уточнити сумісність')}</div></section>''')
 
 page('yak-my-pratsiuiemo','Як ми працюємо','Етапи звернення і ремонту двигунів.',
  hero('Як ми працюємо','Від запиту до погодженого ремонту.','Кожен двигун має власну історію. Обсяг і умови роботи визначаються індивідуально.', backdrop='workflow') + '''<section class="section process"><div><h2>Послідовність роботи</h2><p>Для певних двигунів випробування проводять профільні підрядники. Деталі узгоджуються за конкретним замовленням.</p></div><ol><li><strong>Звернення</strong><span>Маркування, опис проблеми та фото за можливості.</span></li><li><strong>Оцінювання і дефектація</strong><span>Стан, можливі роботи та умови діагностики уточнюються окремо.</span></li><li><strong>Погодження</strong><span>Склад робіт, вартість, строк та деталі визначають за результатами оцінювання.</span></li><li><strong>Ремонт і перевірка</strong><span>Обсяг робіт і можливість випробувань залежать від двигуна.</span></li></ol></section>''')
@@ -244,6 +244,10 @@ about = about_path.read_text(encoding='utf-8')
 about = about.replace('Працюємо із запитами приватних клієнтів, підприємств та ремонтних організацій з різних регіонів України. Можливість виїзду спеціалістів в окремих випадках обговорюється індивідуально.', 'Працюємо із замовниками з усіх регіонів України. Ремонт переважно виконуємо на виробництві; можливість виїзду спеціалістів і доставку двигуна узгоджуємо окремо.')
 about_details = '''<section class="section workshop-details"><h2>Виробництво та обладнання.</h2><p class="workshop-lead">За інформацією підприємства, виробнича площа становить близько 300 м². Оснащення допомагає виконувати різні етапи ремонту та контролювати стан деталей.</p><div class="workshop-columns"><div><h3>Механічна обробка й підготовка</h3><p>Обладнання для розточування і шліфування, миття та фарбування, токарний верстат, ручний та електричний інструмент.</p></div><div><h3>Перевірка і переміщення</h3><p>Вимірювальні інструменти, стенд для ремонту паливного насоса високого тиску та підйомне обладнання для роботи з агрегатами.</p></div><div><h3>Контроль якості</h3><p>За повідомленням компанії, спеціаліст контролює процес від приймання двигуна в ремонт до його видачі. Порядок випробувань узгоджують для конкретного агрегату.</p></div></div><p class="workshop-note">Частину стендових випробувань двигунів проводять залучені підрядники; наявність потрібного обладнання та обсяг робіт уточнюються для конкретного замовлення.</p></section>'''
 about_path.write_text(about.replace('</main>', about_details + '</main>'), encoding='utf-8')
+
+# Editorial additions are generated before the shared theme and asset pass.
+from editorial_updates import apply_editorial_updates
+apply_editorial_updates(ROOT, page, hero, model_paths)
 
 # Keep the customer-facing presentation neutral while retaining provenance
 # and exact-model limitations in research-input/РЕЄСТР-ФОТО-2026.md.

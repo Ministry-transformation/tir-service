@@ -173,7 +173,7 @@ def service_hero(prefix, heading, intro, request, parent=None, image_key=None):
     layout = ' service-hero-layout' if image else ' catalog-hero'
     if not image:
         image = hero_backdrop(prefix, 'services')
-    action = 'Описати несправність' if image_key else 'Переглянути послуги'
+    action = 'Переглянути послуги' if request == '#service-directory' else 'Описати несправність'
     arrow = '↗' if image_key else '↓'
     return f'''<section class="inner-hero service-hero{layout}"><div class="inner-wrap">
   <nav class="breadcrumbs" aria-label="Шлях до сторінки">{trail}</nav>
