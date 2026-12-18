@@ -264,6 +264,14 @@ def version_asset(match):
 for html_path in ROOT.rglob('index.html'):
     html = html_path.read_text(encoding='utf-8')
     prefix = '../' * len(html_path.parent.relative_to(ROOT).parts)
+    # Apply the approved Stavitel identity consistently to all 42 published pages.
+    html = re.sub(
+        r'<a class="brand" href="([^"]*)"(?: aria-label="[^"]*")?><span class="brand-mark">TIR</span><span>SERVICE<br>РЕМОНТ ДВИГУНІВ</span></a>',
+        lambda m: f'<a class="brand" href="{m.group(1)}" aria-label="STO Stavitel, на головну"><img class="brand-mark" src="{prefix}brand-mark.svg" width="44" height="44" alt=""><span class="brand-copy"><strong>STAVITEL</strong><small>СТО · РЕМОНТ ДВИГУНІВ</small></span></a>',
+        html,
+    )
+    html = html.replace('TIR Service', 'STO Stavitel')
+    html = html.replace('TIR SERVICE<br>РЕМОНТ ДВИГУНІВ', 'STAVITEL<br>СТО · РЕМОНТ ДВИГУНІВ')
     if 'design-switch.css' not in html:
         html = html.replace('</head>', f'<script src="{prefix}theme.js"></script><link rel="stylesheet" href="{prefix}design-switch.css"></head>', 1)
     if 'class="design-switch"' not in html:

@@ -24,7 +24,6 @@ html[data-design="2"] .header .header-link span{color:#ffbd83}
 html[data-design="2"]{--ink:#192322;--muted:#53605c;--paper:#f5f3ed;--line:#c9cec5;--blue:#a4481d}
 html[data-design="2"] body{background:var(--paper)}
 html[data-design="2"] .header{background:#1c2927;color:#fff;min-height:84px}
-html[data-design="2"] .header .brand-mark{background:#e6a36c;color:#172422}
 html[data-design="2"] .header .brand{letter-spacing:.08em}
 html[data-design="2"] .design-switch{border-color:#71827b;background:#263632}
 html[data-design="2"] .design-switch button{color:#e8efeb}
@@ -57,7 +56,6 @@ html[data-design="2"] .inner-hero{background-color:#263733;color:#fff;padding-to
 html[data-design="2"] .inner-hero .breadcrumbs,html[data-design="2"] .inner-hero .inner-intro{color:#e0e9e3}
 html[data-design="2"] .soft-section,html[data-design="2"] .technical-facts,html[data-design="2"] .workshop-details{background:#e4e8df}
 html[data-design="2"] footer{background:#1c2927;color:#d8e2dc}
-html[data-design="2"] footer .brand-mark{background:#e6a36c;color:#192322}
 html[data-design="2"] .callback-dialog{background:#f5f3ed}
 html[data-design="2"] :is(.header,.hero,.inner-hero,.repair-workflow,footer){--focus:#ffbd83}
 @media(max-width:800px){html[data-design="2"] .hero{min-height:600px}html[data-design="2"] .hero:before{background:linear-gradient(90deg,rgba(13,25,23,.95),rgba(13,25,23,.68))}html[data-design="2"] .hero-copy{padding:70px 5% 100px}html[data-design="2"] .hero h1{font-size:clamp(43px,9vw,62px)}html[data-design="2"] .hero-bottom{position:absolute;width:100%;font-size:10px}html[data-design="2"] .inner-hero{padding-top:50px;padding-bottom:65px}}
