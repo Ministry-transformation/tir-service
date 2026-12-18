@@ -142,3 +142,25 @@ html[data-design="1"] .hero-bottom{width:100%;background:rgba(233,237,233,.9)}
 .model-directory .search-wrap{grid-area:3/1;min-width:0;width:100%}
 .model-directory .clear-models{grid-area:3/2;place-self:end start;margin-bottom:28px}
 }
+.field-note{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:start;gap:clamp(28px,6vw,104px);border-top:1px solid var(--line)}
+.field-note h2,.field-faq h2{font-size:clamp(1.75rem,3.3vw,3.3rem);line-height:1.09;text-wrap:balance;margin:0 0 24px}
+.field-note p,.field-faq p{max-width:70ch;line-height:1.65;font-size:clamp(16px,1.25vw,20px);margin:14px 0}
+.field-note details,.field-faq details{border-top:1px solid var(--line);margin:0;padding:0}
+.field-note details{margin-top:24px}
+.field-note summary,.field-faq summary{font-weight:750;cursor:pointer;line-height:1.35;padding:19px 0;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:clamp(17px,1.35vw,22px)}
+.field-note summary::after,.field-faq summary::after{content:"+";font-size:26px}
+.field-note details[open] summary::after,.field-faq details[open] summary::after{content:"−"}
+.field-note summary::-webkit-details-marker,.field-faq summary::-webkit-details-marker{display:none}
+.field-faq .text-link{margin:18px 0}
+.field-photo,.article-layout a.field-photo{display:block;color:var(--ink);font-weight:750;text-decoration:none;border:0;max-width:100%;margin:0}
+.field-photo img,.article-layout .field-photo img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;display:block;margin:0}
+.field-photo span{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);font-size:18px;line-height:1.35}
+.field-photo i{font-style:normal}
+.field-photo:hover span{text-decoration:underline;text-underline-offset:4px}
+.article-layout a.field-photo{display:flex;align-items:center;gap:24px;margin:36px 0;border-block:1px solid var(--line);padding:16px 0}
+.article-layout .field-photo img{width:34%;max-width:230px}
+.article-layout .field-photo span{flex:1;border:none}
+.breadcrumbs{overflow-wrap:anywhere}
+@media(max-width:740px){.field-note{grid-template-columns:1fr;gap:20px}.field-note .field-photo{grid-row:1}.field-note .field-photo img{aspect-ratio:2/1}.article-layout a.field-photo{gap:12px}.article-layout .field-photo span{font-size:16px}.article-layout .field-photo img{aspect-ratio:1}}
+.field-faq details[open],.field-note details[open]{padding-bottom:22px}
+.field-note details .text-link{white-space:normal}

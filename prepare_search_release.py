@@ -51,7 +51,7 @@ def prepare(site_root, config):
             raise ValueError(f'Некоректні метадані robots або відсутній head: {path}')
         if 'assets/preview-candidates/' in html:
             raise ValueError(f'Збірка містить зображення для локального перегляду: {path}')
-        html = CANONICAL.sub('', html)
+        html = CANONICAL.sub('', html).replace('https://ministry-transformation.github.io/tir-service/', base_url + '/')
         if route in approved:
             url = escape(base_url + route, quote=True)
             metadata = f'<meta name="robots" content="index, follow"><link rel="canonical" href="{url}">'

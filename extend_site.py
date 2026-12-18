@@ -237,6 +237,7 @@ home = home.replace('Допомагаємо з кільцями та прокл�
 home = home.replace('Знаємося на<br>ваших двигунах.', 'Знайдіть свій двигун')
 # Place the process before the workshop, followed by a single callback area.
 workshop = re.search(r'<section class="section workshop-overview".*?</section>', home, re.S)[0]
+home = re.sub(r'<!--reading-->.*?<!--/reading-->', '', home, flags=re.S)
 home = home.replace(workshop, '').replace('</main>', workshop + quick_form + '</main>')
 home = home.replace('id="quick-feedback"><div>', 'id="quick-feedback"><div id="request">')
 home = home.replace('</div><form class="quick-form"', '<p><a class="text-link" href="kontakty/#request-form">Описати несправність або запитати про деталь ↗</a></p></div><form class="quick-form"')
@@ -307,3 +308,6 @@ for html_path in ROOT.rglob('index.html'):
     if '#quick-feedback' in html:
         html = html.replace('href="#quick-feedback">Передзвоніть мені <span aria-hidden="true">↗', 'href="#quick-feedback">Передзвоніть мені <span aria-hidden="true">↓')
     html_path.write_text(asset_ref.sub(version_asset, html), encoding='utf-8')
+
+from reading import render
+render(ROOT)
