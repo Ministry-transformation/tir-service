@@ -164,3 +164,10 @@ html[data-design="1"] .hero-bottom{width:100%;background:rgba(233,237,233,.9)}
 @media(max-width:740px){.field-note{grid-template-columns:1fr;gap:20px}.field-note .field-photo{grid-row:1}.field-note .field-photo img{aspect-ratio:2/1}.article-layout a.field-photo{gap:12px}.article-layout .field-photo span{font-size:16px}.article-layout .field-photo img{aspect-ratio:1}}
 .field-faq details[open],.field-note details[open]{padding-bottom:22px}
 .field-note details .text-link{white-space:normal}
+
+.message-example{border-inline-start:3px solid var(--blue);padding-inline-start:clamp(14px,2vw,28px)}
+.message-example .text-link{background:none;color:var(--ink);font:inherit;font-weight:700;cursor:pointer;min-height:44px;border:0;border-bottom:1px solid currentColor;padding:0}
+.message-example .text-link[hidden]{display:none}
+.message-example small:not(:empty){display:block;font-size:15px;line-height:1.55;margin-top:12px}
+.topic-choices{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:18px}
+.topic-choices .text-link{white-space:normal;max-width:100%;margin:0;min-height:44px;line-height:1.4;align-items:center}

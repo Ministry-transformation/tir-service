@@ -162,7 +162,7 @@ document.querySelectorAll('[data-callback-form]').forEach(setupCallbackForm);
 const popup = document.createElement('dialog');
 popup.className = 'callback-dialog';
 popup.setAttribute('aria-labelledby', 'callback-title');
-popup.innerHTML = `<div class="callback-dialog-inner"><button type="button" class="callback-close" aria-label="Закрити">×</button><h2 id="callback-title">Потрібна консультація?</h2><p class="callback-dialog-intro">Вітаємо! Допоможемо обговорити стан вашої техніки та можливість ремонту. Залиште ім’я та номер телефону.</p><form data-callback-form><label>Ваше ім’я<input data-callback-name autocomplete="name" maxlength="100" required placeholder="Як до вас звертатися"></label><label>Номер телефону<input data-callback-phone type="tel" autocomplete="tel" inputmode="tel" maxlength="25" required placeholder="+380"></label><button class="button" type="submit" disabled>Підготувати текст <span aria-hidden="true">↗</span></button><p class="callback-note">Скопіюйте текст звернення. Запит не надсилається автоматично.</p><div class="callback-result" hidden><label>Текст звернення<textarea rows="3" readonly></textarea></label><button class="outline-button" type="button" data-copy-callback>Скопіювати текст</button><p role="status"></p></div></form></div>`;
+popup.innerHTML = `<div class="callback-dialog-inner"><button type="button" class="callback-close" aria-label="Закрити">×</button><h2 id="callback-title">Потрібна консультація?</h2><p class="callback-dialog-intro">Вітаємо! Допоможемо обговорити стан вашої техніки та можливість ремонту. Підготуйте текст для дзвінка або повідомлення.</p><form data-callback-form><label>Ваше ім’я<input data-callback-name autocomplete="name" maxlength="100" required placeholder="Як до вас звертатися"></label><label>Номер телефону<input data-callback-phone type="tel" autocomplete="tel" inputmode="tel" maxlength="25" required placeholder="+380"></label><button class="button" type="submit" disabled>Підготувати текст <span aria-hidden="true">↗</span></button><p class="callback-note">Скопіюйте текст звернення. Запит не надсилається автоматично.</p><div class="callback-result" hidden><label>Текст звернення<textarea rows="3" readonly></textarea></label><button class="outline-button" type="button" data-copy-callback>Скопіювати текст</button><p role="status"></p></div></form></div>`;
 document.body.append(popup);
 setupCallbackForm(popup.querySelector('form'));
 popup.querySelector('.callback-close').addEventListener('click', () => popup.close());
@@ -188,3 +188,24 @@ try {
     }));
   }
 } catch { /* Storage unavailable: keep browsing and the inline form functional. */ }
+
+document.querySelectorAll('[data-copy-example]').forEach(button => {
+  button.hidden = false;
+  button.addEventListener('click', async () => {
+    const sample = button.previousElementSibling;
+    const status = button.nextElementSibling;
+    try {
+      await navigator.clipboard.writeText(sample.textContent.slice(1, -1));
+      status.textContent = 'Скопійовано. Замініть дані прикладу на свої.';
+    } catch {
+      const selection = window.getSelection();
+      const range = document.createRange();
+      range.selectNodeContents(sample.firstChild);
+      range.setStart(sample.firstChild, 1);
+      range.setEnd(sample.firstChild, sample.textContent.length - 1);
+      selection.removeAllRanges();
+      selection.addRange(range);
+      status.textContent = 'Скопіюйте виділений текст вручну.';
+    }
+  });
+});
