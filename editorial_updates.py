@@ -29,6 +29,30 @@ MODEL_GUIDANCE = {
 }
 
 
+def render_editorial_markdown(path):
+    """Render the deliberately small Markdown subset used by local articles."""
+    source = path.read_text(encoding='utf-8-sig')
+    blocks = re.split(r'\n\s*\n', source.strip())
+    output, headings = [], []
+    for block in blocks:
+        lines = block.splitlines()
+        if lines[0].startswith('# '):
+            continue  # The shared hero renders the one and only H1.
+        text = escape(' '.join(lines))
+        text = re.sub(r'\[([^\]]+)\]\(([^)]+)\)', r'<a href="\2">\1</a>', text)
+        if text.startswith('### '):
+            output.append('<h3>' + text[4:] + '</h3>')
+        elif text.startswith('## '):
+            heading = text[3:]
+            anchor = f'section-{len(headings) + 1}'
+            headings.append((anchor, heading))
+            output.append(f'<h2 id="{anchor}">{heading}</h2>')
+        else:
+            output.append('<p>' + text + '</p>')
+    toc = ''.join(f'<li><a href="#{anchor}">{heading}</a></li>' for anchor, heading in headings)
+    return '<nav class="article-toc" aria-label="Зміст статті"><details><summary>Зміст статті</summary><ol>' + toc + '</ol></details></nav><article class="article-prose">' + ''.join(output) + '</article>'
+
+
 def apply_editorial_updates(root, page, hero, model_paths):
     articles = [
         ('yak-pidhotuvaty-zvernennia', 'Як підготувати інформацію про двигун перед зверненням',
@@ -56,7 +80,8 @@ def apply_editorial_updates(root, page, hero, model_paths):
         }
         sections = sections + additions[slug] + practical[slug]
         body = hero(f'<a href="../">Блог</a> / Стаття', escape(title), escape(intro), '../../', request=('../../kontakty/#request-form', 'Підготувати звернення'))
-        body += '<section class="section inner-content"><div>' + ''.join(f'<h2>{escape(h)}</h2><p>{escape(p)}</p>' for h, p in sections) + '</div><div><h2>Корисні розділи</h2><p><a class="text-link" href="../../dvyhuny/">Знайти двигун ↗</a></p><p><a class="text-link" href="../../posluhy/remont-dyzelnykh-dvyhuniv/">Ремонт двигунів ↗</a></p><p><a class="text-link" href="../../mahazyn/">Запчастини ↗</a></p></div></section>'
+        article_files = {'yak-pidhotuvaty-zvernennia': 'engine-request.md', 'yak-pidibraty-ushchilnennia': 'engine-seals.md', 'etapy-remontu-dvyhuna': 'engine-repair.md'}
+        body += '<section class="section article-layout">' + render_editorial_markdown(root / 'editorial' / article_files[slug]) + '</section>'
         related = ''.join(f'<p><a class="text-link" href="../{other_slug}/">{escape(other_title)} ↗</a></p>' for other_slug, other_title, _, _ in articles if other_slug != slug)
         body += '<section class="section soft-section"><h2>Читайте також</h2>' + related + '</section>'
         page('blog/' + slug, title, intro, body)
