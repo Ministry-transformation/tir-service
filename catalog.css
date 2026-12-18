@@ -150,6 +150,21 @@ html[data-design="2"] .inner-hero.catalog-hero {
   background: var(--line);
 }
 
+.service-symbol {
+  display: block;
+  width: clamp(56px, 8vw, 92px);
+  height: auto;
+  aspect-ratio: 1;
+  padding: 14px;
+  color: var(--paper);
+  background: var(--blue);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .catalog-overview .directory-image {
   width: clamp(54px, 6vw, 72px);
 }
@@ -198,8 +213,35 @@ html[data-design="2"] .inner-hero.catalog-hero {
   height: auto;
 }
 
+.business-contacts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(24px, 6vw, 88px);
+  background: #e4e9e5;
+}
+
+.business-contacts h2 {
+  margin-bottom: 22px;
+  font-size: clamp(26px, 3vw, 38px);
+}
+
+.business-contacts p {
+  margin-bottom: 10px;
+}
+
+.business-contacts address {
+  font-style: normal;
+  font-size: clamp(18px, 2vw, 24px);
+  line-height: 1.65;
+}
+
+.business-contacts .text-link {
+  display: inline-block;
+  margin-top: 12px;
+}
+
 @media (max-width: 720px) {
-  .catalog-overview-columns, .category-media {
+  .catalog-overview-columns, .category-media, .business-contacts {
     grid-template-columns: minmax(0, 1fr);
   }
 

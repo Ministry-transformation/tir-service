@@ -53,7 +53,12 @@ if (form) {
 
   function updateModelField() {
     const type = typeField.selectedOptions[0].dataset.service;
-    const vehicleRequest = ['diagnostics', 'suspension', 'fuel', 'cooling'].includes(type);
+    if (type === 'transmission') {
+      modelLabel.textContent = 'Модель або маркування КПП (якщо відомо)';
+      modelField.placeholder = 'Вкажіть маркування коробки передач';
+      return;
+    }
+    const vehicleRequest = ['diagnostics', 'suspension', 'fuel', 'cooling', 'brakes', 'electrical'].includes(type);
     modelLabel.textContent = vehicleRequest ? 'Марка й модель техніки (якщо відомо)' : 'Модель або маркування двигуна (якщо відомо)';
     modelField.placeholder = vehicleRequest ? 'Вкажіть марку та модель' : 'Наприклад, точне маркування двигуна';
   }
@@ -78,7 +83,8 @@ if (form) {
       detailsField.reportValidity();
       return;
     }
-    const subject = ['engine', 'parts'].includes(typeField.selectedOptions[0].dataset.service) ? 'Двигун' : 'Техніка або двигун';
+    const requestKind = typeField.selectedOptions[0].dataset.service;
+    const subject = requestKind === 'transmission' ? 'КПП' : ['engine', 'parts'].includes(requestKind) ? 'Двигун' : 'Техніка';
     const modelLine = model ? `\n${subject}: ${model}` : '';
     requestText.value = `Вітаю! ${type}.${modelLine}\nЗапит: ${details}`;
     result.hidden = false;
