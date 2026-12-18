@@ -71,6 +71,18 @@ def apply_editorial_updates(root, page, hero, model_paths):
         html = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="Ремонт двигуна {name}: підготовка до звернення, етапи ремонту та запит на підбір ущільнень.">', html, count=1)
         html = html.replace(' / Двигуни / ', ' / <a href="../">Двигуни</a> / ', 1)
         extra = f'''<section class="section faq"><h2>Запитання про {name}</h2><details><summary>Що підготувати для звернення щодо {name}?</summary><p>{escape(guidance)}</p></details><details><summary>Що важливо уточнити перед підбором деталей?</summary><p>{escape(distinction)}</p></details><p><a class="text-link" href="../../posluhy/remont-dyzelnykh-dvyhuniv/">Послуга ремонту двигунів ↗</a></p><p><a class="text-link" href="../../mahazyn/">Категорії запчастин ↗</a></p><p><a class="text-link" href="../../kontakty/?type=parts&amp;engine={request}#request-form">Запитати деталь для {name} ↗</a></p><p><a class="text-link" href="../">Усі двигуни ↗</a></p></section>'''
+        groups = [
+            ('1Д20', '3Д20', '5Д20', '5Д20Б-300', '5Д20К-300'),
+            ('1Д6', 'У1Д6', 'У1Д12'),
+            ('В-6', 'В-46', 'В-55', 'В-59', 'В-84', 'В-92'),
+            ('ЯМЗ-238', 'КамАЗ', 'Урал', 'КрАЗ'),
+            ('Cummins ISLE-350', 'Cummins VTA-903T', 'Detroit Diesel'),
+        ]
+        related = next((group for group in groups if model in group), ())
+        if related:
+            items = ''.join(f'<li><a class="text-link" href="../{model_paths[other]}/">{escape(other)} ↗</a></li>' for other in related if other != model and other in model_paths)
+            extra += '<section class="section soft-section"><h2>Інші позначення в каталозі</h2><p>Звіряйте повний індекс двигуна: схожі назви або марки техніки не підтверджують сумісність деталей.</p><ul class="clean-list">' + items + '</ul></section>'
+        extra += '<section class="section"><h2>Корисно перед зверненням</h2><p><a class="text-link" href="../../blog/yak-pidhotuvaty-zvernennia/">Як підготувати інформацію про двигун ↗</a></p><p><a class="text-link" href="../../blog/yak-pidibraty-ushchilnennia/">Як підбирають кільця та прокладки ↗</a></p></section>'
         html = html.replace('</main>', extra + '</main>')
         path.write_text(html, encoding='utf-8')
 

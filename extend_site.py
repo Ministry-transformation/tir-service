@@ -271,10 +271,11 @@ for html_path in ROOT.rglob('index.html'):
     # Apply the approved Stavitel identity consistently to all 42 published pages.
     html = re.sub(
         r'<a class="brand" href="([^"]*)"(?: aria-label="[^"]*")?><span class="brand-mark">TIR</span><span>SERVICE<br>РЕМОНТ ДВИГУНІВ</span></a>',
-        lambda m: f'<a class="brand" href="{m.group(1)}" aria-label="STO Stavitel, на головну"><span class="brand-mark"><img src="{prefix}assets/stavitel-mark.png" alt=""></span><span class="brand-copy"><strong>STO<br>STAVITEL</strong></span></a>',
+        lambda m: f'<a class="brand" href="{m.group(1)}" aria-label="СТО Stavitel, на головну"><span class="brand-mark"><img src="{prefix}assets/stavitel-mark.png" alt=""></span><span class="brand-copy"><strong>СТО<br>STAVITEL</strong></span></a>',
         html,
     )
-    html = re.sub(r'<img class="brand-mark" src="[^"]*brand-mark\.svg" width="44" height="44" alt=""><span class="brand-copy"><strong>STAVITEL</strong><small>СТО · РЕМОНТ ДВИГУНІВ</small></span>', f'<span class="brand-mark"><img src="{prefix}assets/stavitel-mark.png" alt=""></span><span class="brand-copy"><strong>STO<br>STAVITEL</strong></span>', html)
+    html = re.sub(r'<img class="brand-mark" src="[^"]*brand-mark\.svg" width="44" height="44" alt=""><span class="brand-copy"><strong>STAVITEL</strong><small>СТО · РЕМОНТ ДВИГУНІВ</small></span>', f'<span class="brand-mark"><img src="{prefix}assets/stavitel-mark.png" alt=""></span><span class="brand-copy"><strong>СТО<br>STAVITEL</strong></span>', html)
+    html = html.replace('STO<br>STAVITEL', 'СТО<br>STAVITEL').replace('aria-label="STO Stavitel, на головну"', 'aria-label="СТО Stavitel, на головну"')
     html = html.replace('TIR Service', 'STO Stavitel')
     html = html.replace('TIR SERVICE<br>РЕМОНТ ДВИГУНІВ', 'STAVITEL<br>СТО · РЕМОНТ ДВИГУНІВ')
     if 'design-switch.css' not in html:
