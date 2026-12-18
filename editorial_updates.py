@@ -25,7 +25,7 @@ MODEL_GUIDANCE = {
  'КрАЗ': ('Для КрАЗ вкажіть модель автомобіля і точне маркування двигуна з таблички або паспорта. Якщо потрібна деталь, зазначте її вузол.', 'Фото ЯМЗ-238 є довідковим прикладом. Фактичний двигун і його модифікацію потрібно звірити на конкретній машині.'),
  'Cummins ISLE-350': ('Перепишіть повне позначення ISLE-350 та серійний номер з таблички. За наявності додайте CPL, модель техніки й коди помилок.', 'На сторінці є довідка про сімейство ISLe. Комплектацію й деталі конкретного двигуна уточнюють за паспортними даними.'),
  'Cummins VTA-903T': ('Вкажіть VTA-903T разом із серійним номером та іншими даними таблички. Повідомте модель установки, симптоми й історію ремонту.', 'Фото показує виконання VTA 903 T 525. Параметри та сумісність вашого агрегату слід звірити за його документами.'),
- 'Detroit Diesel': ('Detroit Diesel — виробник кількох серій. Для звернення потрібні серія, повна модель і серійний номер двигуна.', 'Фото Series 60 показує один приклад. Не використовуйте його як підтвердження моделі вашого двигуна без звірки таблички.'),
+ 'Detroit Diesel': ('Detroit Diesel — виробник кількох серій. Для звернення потрібні серія, повна модель і серійний номер двигуна.', 'Назва файлу вказує на Detroit D60, але опис джерела не підтверджує модель. Визначайте серію вашого двигуна за табличкою.'),
 }
 
 
@@ -74,8 +74,9 @@ def apply_editorial_updates(root, page, hero, model_paths):
     }
     def cover(slug, prefix='', link=False):
         asset, headline, label = covers[slug]
-        content = f'<img src="{prefix}{asset}" alt="" loading="lazy" decoding="async"><span class="blog-cover-shade"></span><span class="blog-cover-copy"><small>{escape(label)}</small><strong>{escape(headline)}</strong><span>СТО STAVITEL ↗</span></span>'
-        return f'<a class="blog-cover" href="{slug}/" aria-label="{escape(headline)}: читати статтю">{content}</a>' if link else f'<div class="blog-cover blog-cover-feature" aria-hidden="true">{content}</div>'
+        priority = 'eager" fetchpriority="high' if link and slug == 'yak-pidhotuvaty-zvernennia' else 'lazy'
+        content = f'<img src="{prefix}{asset}" alt="" loading="{priority}" decoding="async"><span class="blog-cover-shade"></span><span class="blog-cover-copy"><small aria-hidden="true">{escape(label)}</small><strong>{escape(headline)}</strong><span aria-hidden="true">СТО STAVITEL ↗</span></span>'
+        return f'<a class="blog-cover" href="{slug}/">{content}</a>' if link else f'<div class="blog-cover blog-cover-feature" aria-hidden="true">{content}</div>'
     links = ''.join(f'<li class="blog-card">{cover(slug, prefix="../", link=True)}<div><a class="text-link" href="{slug}/">{escape(title)} ↗</a><p>{escape(intro)}</p></div></li>' for slug, title, intro, _ in articles)
     page('blog', 'Статті про ремонт двигунів і підбір запчастин', 'Практичні матеріали про звернення щодо ремонту двигуна та підбір ущільнень.', hero('Блог', 'Корисно перед зверненням', 'Поради щодо ремонту двигунів і підбору запчастин.', request=('#articles', 'Переглянути статті')) + f'<section class="section" id="articles"><h2>Статті</h2><ul class="blog-card-grid">{links}</ul></section>')
     for slug, title, intro, sections in articles:
