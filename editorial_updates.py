@@ -66,10 +66,21 @@ def apply_editorial_updates(root, page, hero, model_paths):
          [('Звернення та оцінка', 'Спочатку повідомте маркування двигуна й симптоми. Порядок приймання та діагностики узгоджують відповідно до стану агрегату.'), ('Дефектація і погодження', 'Після розбирання, очищення та вимірювання деталей визначають необхідні роботи. Перелік деталей, строк і вартість погоджують за результатами оцінки.'), ('Ремонт і перевірка', 'Залежно від завдання придатні деталі відновлюють, непридатні замінюють і складають двигун. Спосіб випробувань та документи узгоджують для конкретного замовлення.')]),
         ('remont-dyzelnykh-dvyhuniv-posibnyk', 'Ремонт дизельних двигунів вантажної та спеціальної техніки: посібник', 'Як підготувати двигун до ремонту, пройти діагностику, погодити роботи та перевірити результат.', []),
     ]
-    links = ''.join(f'<li><a class="text-link" href="{slug}/">{escape(title)} ↗</a><p>{escape(intro)}</p></li>' for slug, title, intro, _ in articles)
-    page('blog', 'Статті про ремонт двигунів і підбір запчастин', 'Практичні матеріали про звернення щодо ремонту двигуна та підбір ущільнень.', hero('Блог', 'Корисно перед зверненням', 'Поради щодо ремонту двигунів і підбору запчастин.', request=('#articles', 'Переглянути статті')) + f'<section class="section" id="articles"><h2>Статті</h2><ul class="clean-list">{links}</ul></section>')
+    covers = {
+        'yak-pidhotuvaty-zvernennia': ('assets/catalog/workshop-notes-960.webp', 'ЩО ПІДГОТУВАТИ ДО ЗВЕРНЕННЯ', '01 / ПРАКТИЧНИЙ ГІД'),
+        'yak-pidibraty-ushchilnennia': ('assets/parts-illustration-720.webp', 'ЯК ПІДІБРАТИ УЩІЛЬНЕННЯ', '02 / ЗАПЧАСТИНИ'),
+        'etapy-remontu-dvyhuna': ('assets/catalog/engine-repair-process-960.webp', 'ЕТАПИ РЕМОНТУ ДВИГУНА', '03 / ПРОЦЕС РОБОТИ'),
+        'remont-dyzelnykh-dvyhuniv-posibnyk': ('assets/catalog/engines-hero-960.webp', 'РЕМОНТ ДИЗЕЛЬНОГО ДВИГУНА', '04 / ПОВНИЙ ПОСІБНИК'),
+    }
+    def cover(slug, prefix='', link=False):
+        asset, headline, label = covers[slug]
+        content = f'<img src="{prefix}{asset}" alt="" loading="lazy" decoding="async"><span class="blog-cover-shade"></span><span class="blog-cover-copy"><small>{escape(label)}</small><strong>{escape(headline)}</strong><span>СТО STAVITEL ↗</span></span>'
+        return f'<a class="blog-cover" href="{slug}/" aria-label="{escape(headline)}: читати статтю">{content}</a>' if link else f'<div class="blog-cover blog-cover-feature" aria-hidden="true">{content}</div>'
+    links = ''.join(f'<li class="blog-card">{cover(slug, prefix="../", link=True)}<div><a class="text-link" href="{slug}/">{escape(title)} ↗</a><p>{escape(intro)}</p></div></li>' for slug, title, intro, _ in articles)
+    page('blog', 'Статті про ремонт двигунів і підбір запчастин', 'Практичні матеріали про звернення щодо ремонту двигуна та підбір ущільнень.', hero('Блог', 'Корисно перед зверненням', 'Поради щодо ремонту двигунів і підбору запчастин.', request=('#articles', 'Переглянути статті')) + f'<section class="section" id="articles"><h2>Статті</h2><ul class="blog-card-grid">{links}</ul></section>')
     for slug, title, intro, sections in articles:
         body = hero(f'<a href="../">Блог</a> / Стаття', escape(title), escape(intro), '../../', request=('../../kontakty/#request-form', 'Підготувати звернення'))
+        body += '<section class="section blog-feature-wrap">' + cover(slug, '../../') + '</section>'
         article_files = {'yak-pidhotuvaty-zvernennia': 'engine-request.md', 'yak-pidibraty-ushchilnennia': 'engine-seals.md', 'etapy-remontu-dvyhuna': 'engine-repair.md', 'remont-dyzelnykh-dvyhuniv-posibnyk': 'engine-repair-pillar.md'}
         article_summaries = {
             'yak-pidhotuvaty-zvernennia': ('Підготуйте повне маркування двигуна, назву техніки та фото таблички.', 'Опишіть симптоми й умови їх появи; зберіть історію попереднього ремонту.', 'Узгодьте порядок приймання та доставку до відправлення агрегату.'),
@@ -97,7 +108,7 @@ def apply_editorial_updates(root, page, hero, model_paths):
         request = quote(model)
         guidance, distinction = MODEL_GUIDANCE[model]
         html = re.sub(r'<title>.*?</title>', f'<title>Ремонт двигуна {name} | STO Stavitel</title>', html, count=1)
-        html = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="Ремонт двигуна {name}: підготовка до звернення, етапи ремонту та запит на підбір ущільнень.">', html, count=1)
+        html = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{escape(guidance, quote=True)}">', html, count=1)
         html = html.replace(' / Двигуни / ', ' / <a href="../">Двигуни</a> / ', 1)
         extra = f'''<section class="section faq"><h2>Запитання про {name}</h2><details><summary>Що підготувати для звернення щодо {name}?</summary><p>{escape(guidance)}</p></details><details><summary>Що важливо уточнити перед підбором деталей?</summary><p>{escape(distinction)}</p></details><p><a class="text-link" href="../../posluhy/remont-dyzelnykh-dvyhuniv/">Послуга ремонту двигунів ↗</a></p><p><a class="text-link" href="../../mahazyn/">Категорії запчастин ↗</a></p><p><a class="text-link" href="../../kontakty/?type=parts&amp;engine={request}#request-form">Запитати деталь для {name} ↗</a></p><p><a class="text-link" href="../">Усі двигуни ↗</a></p></section>'''
         groups = [
@@ -114,6 +125,22 @@ def apply_editorial_updates(root, page, hero, model_paths):
         extra += '<section class="section"><h2>Корисно перед зверненням</h2><p><a class="text-link" href="../../blog/yak-pidhotuvaty-zvernennia/">Як підготувати інформацію про двигун ↗</a></p><p><a class="text-link" href="../../blog/yak-pidibraty-ushchilnennia/">Як підбирають кільця та прокладки ↗</a></p></section>'
         html = html.replace('</main>', extra + '</main>')
         path.write_text(html, encoding='utf-8')
+
+    service_related = {
+        'diahnostyka': ('remont-dyzelnykh-dvyhuniv', 'Ремонт дизельних двигунів'),
+        'remont-dyzelnykh-dvyhuniv': ('diahnostyka', 'Діагностика техніки'),
+        'remont-kpp': ('diahnostyka', 'Діагностика техніки'),
+        'remont-khodovoi': ('remont-halmivnoi-systemy', 'Гальмівна система'),
+        'remont-halmivnoi-systemy': ('remont-khodovoi', 'Ходова частина'),
+        'remont-palyvnoi-systemy': ('remont-dyzelnykh-dvyhuniv', 'Ремонт дизельних двигунів'),
+        'remont-systemy-okholodzhennia': ('remont-dyzelnykh-dvyhuniv', 'Ремонт дизельних двигунів'),
+        'remont-elektryky': ('diahnostyka', 'Діагностика техніки'),
+    }
+    for slug, (other, label) in service_related.items():
+        path = root / 'posluhy' / slug / 'index.html'
+        html = path.read_text(encoding='utf-8')
+        section = f'<section class="section soft-section"><h2>Дивіться також</h2><p><a class="text-link" href="../{other}/">{escape(label)} ↗</a></p><p><a class="text-link" href="../../blog/yak-pidhotuvaty-zvernennia/">Як підготувати інформацію перед зверненням ↗</a></p></section>'
+        path.write_text(html.replace('</main>', section + '</main>'), encoding='utf-8')
 
     home_path = root / 'index.html'
     home = home_path.read_text(encoding='utf-8')

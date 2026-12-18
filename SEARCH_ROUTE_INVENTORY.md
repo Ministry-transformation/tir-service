@@ -1,0 +1,55 @@
+# Кандидати сторінок для індексації
+
+Це інвентар, а не перелік погоджених до індексації сторінок. Фінальний домен і адреси необхідно затвердити. Демонстраційні товари, неточні технічні твердження та сторінки без перевірки клієнтом не вважати погодженими. Для релізної копії використати prepare_search_release.py та search-release.json; поточний preview має noindex.
+
+- `/`
+- `/blog/`
+- `/blog/etapy-remontu-dvyhuna/`
+- `/blog/remont-dyzelnykh-dvyhuniv-posibnyk/`
+- `/blog/yak-pidhotuvaty-zvernennia/`
+- `/blog/yak-pidibraty-ushchilnennia/`
+- `/dostavka/`
+- `/dvyhuny/`
+- `/dvyhuny/1d20/`
+- `/dvyhuny/1d6/`
+- `/dvyhuny/3d20/`
+- `/dvyhuny/5d20/`
+- `/dvyhuny/5d20b-300/`
+- `/dvyhuny/5d20k-300/`
+- `/dvyhuny/cummins-isle-350/`
+- `/dvyhuny/cummins-vta-903t/`
+- `/dvyhuny/detroit-diesel/`
+- `/dvyhuny/kamaz/`
+- `/dvyhuny/kraz/`
+- `/dvyhuny/u1d12/`
+- `/dvyhuny/u1d6/`
+- `/dvyhuny/ural/`
+- `/dvyhuny/utd-20/`
+- `/dvyhuny/v-46/`
+- `/dvyhuny/v-55/`
+- `/dvyhuny/v-59/`
+- `/dvyhuny/v-6/`
+- `/dvyhuny/v-84/`
+- `/dvyhuny/v-92/`
+- `/dvyhuny/yamz-238/`
+- `/kontakty/`
+- `/mahazyn/`
+- `/mahazyn/kiltsia/`
+- `/mahazyn/kiltsia/kilce-pryklad/`
+- `/mahazyn/prokladky/`
+- `/mahazyn/prokladky/prokladka-pryklad/`
+- `/mahazyn/remkomplekty/`
+- `/mahazyn/remkomplekty/remkomplekt-pryklad/`
+- `/posluhy/`
+- `/posluhy/diahnostyka/`
+- `/posluhy/remont-dyzelnykh-dvyhuniv/`
+- `/posluhy/remont-elektryky/`
+- `/posluhy/remont-halmivnoi-systemy/`
+- `/posluhy/remont-khodovoi/`
+- `/posluhy/remont-kpp/`
+- `/posluhy/remont-palyvnoi-systemy/`
+- `/posluhy/remont-systemy-okholodzhennia/`
+- `/pro-kompaniiu/`
+- `/pytannia/`
+- `/ushchilnennia/`
+- `/yak-my-pratsiuiemo/`

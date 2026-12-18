@@ -66,6 +66,7 @@ def prepare(site_root, config):
         ET.SubElement(ET.SubElement(sitemap, 'url'), 'loc').text = base_url + route
     ET.indent(sitemap)
     ET.ElementTree(sitemap).write(site_root / 'sitemap.xml', encoding='utf-8', xml_declaration=True)
+    (site_root / 'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: ' + base_url + '/sitemap.xml\n', encoding='utf-8')
     print(f'Підготовлено {len(approved)} адрес для індексації. Решта сторінок має noindex.')
 
 
