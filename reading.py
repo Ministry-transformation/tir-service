@@ -72,9 +72,34 @@ articles={'prep':[(3,'diag'),(7,'gasket'),(10,'contact')],
 def plain(value):
     return ' '.join(unescape(re.sub('<[^>]+>', ' ', value)).split())
 
-def graphic(prefix,key):
-    label,img,*_=topics[key]
-    return f'<a class="field-photo" href="{prefix}{paths[key]}/"><img loading="lazy" decoding="async" src="{prefix}assets/catalog/{img}.webp" alt=""><span>{label} <i aria-hidden="true">↗</i></span></a>'
+images=dict(rows("""diag|truck-engine-diagnostics|Механік перевіряє показники двигуна вантажівки на планшеті
+contact|mechanic-repair-notes|Майстер робить позначки на кресленні двигуна біля штангенциркуля
+repair|diesel-cylinder-inspection|Механік з індикаторним приладом біля блока циліндрів
+stages|diesel-engine-test-stand|Дизельний двигун на випробувальному стенді
+gear|truck-transmission|Коробка передач вантажівки на верстаку
+brake|truck-brake-disc|Гальмівний диск і супорт на маточині колеса вантажівки
+susp|truck-leaf-spring|Пакет листових ресор і кріплення під рамою вантажівки
+electric|truck-wiring-multimeter|Мультиметр, джгут проводів і блок запобіжників
+ring|rubber-rings-caliper|Гумові ущільнювальні кільця різних діаметрів і штангенциркуль
+gasket|cylinder-head-gasket|Прокладка головки блока з отворами під чотири циліндри
+kit|diesel-seal-kit|Відкрита коробка з прокладками, кільцями та шайбами
+seal|gasket-rings-ruler|Ущільнювальні кільця й фланцева прокладка біля металевої лінійки
+fuel|diesel-injectors-pump|Паливний насос і ряд дизельних форсунок на верстаку
+cool|truck-radiator-hoses|Радіатор вантажівки й патрубки системи охолодження
+delivery|diesel-engine-transport|Двигун, закріплений ременями на дерев’яному піддоні
+guide|diesel-engine-block|Відкритий блок циліндрів із поршнями й рука майстра з ключем
+prep|diesel-diagnostic-report|Майстер звіряє креслення поршня поруч із планшетом та двигуном"""))
+
+def graphic(prefix,key,article=False):
+    label=topics[key][0]
+    name,alt=images[key]
+    base=f'{prefix}assets/editorial/{name}'
+    widths=[300,504,756]
+    if key=='prep':
+        widths.extend([1200,1536])
+    sources=', '.join(f'{base}-{size}.webp {size}w' for size in widths)
+    sizes='(max-width:740px) 30vw, 230px' if article else '(max-width:740px) 92vw, (max-width:1600px) 34vw, 560px'
+    return f'<a class="field-photo" href="{prefix}{paths[key]}/"><img loading="lazy" decoding="async" width="756" height="504" src="{base}-756.webp" srcset="{sources}" sizes="{sizes}" alt="{alt}"><span>{label} <i aria-hidden="true">↗</i></span></a>'
 
 def insert(html,anchor,content):
     assert anchor in html,anchor
@@ -92,7 +117,7 @@ def content(html,k,prefix):
     if k.startswith('blog/'):
         for index,key in articles[next(n for n,v in paths.items() if v==k)]:
             insert_at=f'<h2 id="section-{index}">'
-            html=insert(html,insert_at,graphic(prefix,key))
+            html=insert(html,insert_at,graphic(prefix,key,article=True))
         return html
     title,a,b,key=notes[k]
     label,img,sub,c,d=topics[key]
