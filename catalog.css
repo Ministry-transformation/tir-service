@@ -262,7 +262,7 @@ html[data-design="2"] .inner-hero.catalog-hero {
 .brand-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:32px 0}
 .brand-item{min-width:0;min-height:110px;padding:18px 12px;border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;text-decoration:none;background:var(--paper)}
 .brand-item img{display:block;max-width:100%;width:auto;height:auto;max-height:42px;object-fit:contain}
-.brand-item strong{font-size:clamp(18px,2vw,27px);line-height:1;font-weight:700}
+.brand-item-wordmark strong{font-size:clamp(30px,3vw,42px);line-height:1;font-weight:900;letter-spacing:-.06em;color:var(--ink)}
 .brand-item span{font-size:13px;font-weight:600;color:var(--muted)}
 .brand-item:hover{border-color:var(--blue)}
 @media(max-width:850px){.brand-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
