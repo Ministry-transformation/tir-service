@@ -19,7 +19,9 @@ const transliteration = { а:'a', б:'b', в:'v', д:'d', з:'z', к:'k', м:'m'
 const normalize = value => value.toLocaleLowerCase('uk')
   .replace(/[абвдзкмртуя]/g, letter => transliteration[letter])
   .replace(/[^\p{L}\p{N}]/gu, '');
+const brandFilters = document.querySelectorAll('[data-brand]');
 function filterEngines() {
+  brandFilters.forEach(button => button.setAttribute('aria-pressed', String(normalize(button.dataset.brand) === normalize(input.value))));
   const query = normalize(input.value);
   let visible = 0;
   engines.forEach(engine => {
@@ -32,6 +34,14 @@ function filterEngines() {
 }
 if (input && empty) {
   input.addEventListener('input', filterEngines);
+  function showModels(value) {
+    input.value = value;
+    filterEngines();
+    input.scrollIntoView({block:'center'});
+  }
+  brandFilters.forEach(button => button.addEventListener('click', () =>
+    showModels(button.getAttribute('aria-pressed') === 'true' ? '' : button.dataset.brand)));
+  document.querySelector('[data-reset-models]')?.addEventListener('click', () => showModels(''));
   filterEngines();
 }
 
@@ -163,6 +173,7 @@ try {
   if (!sessionStorage.getItem('tirPopupShown')) {
     let ready = false;
     const showWhenAppropriate = () => {
+      if (['#quick-feedback', '#request-form'].includes(location.hash)) return;
       if (!ready || document.hidden || document.activeElement?.closest('form,input,select,textarea')) return;
       if (typeof popup.showModal === 'function' && !popup.open && !sessionStorage.getItem('tirPopupShown')) {
         popup.showModal();

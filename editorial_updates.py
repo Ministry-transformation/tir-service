@@ -106,12 +106,35 @@ def apply_editorial_updates(root, page, hero, model_paths):
         path = root / 'dvyhuny' / relative / 'index.html'
         html = path.read_text(encoding='utf-8')
         name = escape(model)
+        heading = f'Ремонт двигуна {name}' if model not in ('КрАЗ', 'КамАЗ', 'Урал', 'Detroit Diesel') else f'Ремонт двигунів {name}'
         request = quote(model)
         guidance, distinction = MODEL_GUIDANCE[model]
-        html = re.sub(r'<title>.*?</title>', f'<title>Ремонт двигуна {name} | STO Stavitel</title>', html, count=1)
+        html = re.sub(r'<title>.*?</title>', f'<title>{heading} | СТО Stavitel</title>', html, count=1)
         html = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{escape(guidance, quote=True)}">', html, count=1)
         html = html.replace(' / Двигуни / ', ' / <a href="../">Двигуни</a> / ', 1)
-        extra = f'''<section class="section faq"><h2>Запитання про {name}</h2><details><summary>Що підготувати для звернення щодо {name}?</summary><p>{escape(guidance)}</p></details><details><summary>Що важливо уточнити перед підбором деталей?</summary><p>{escape(distinction)}</p></details><p><a class="text-link" href="../../posluhy/remont-dyzelnykh-dvyhuniv/">Послуга ремонту двигунів ↗</a></p><p><a class="text-link" href="../../mahazyn/">Категорії запчастин ↗</a></p><p><a class="text-link" href="../../kontakty/?type=parts&amp;engine={request}#request-form">Запитати деталь для {name} ↗</a></p><p><a class="text-link" href="../">Усі двигуни ↗</a></p></section>'''
+        html = re.sub(r'<h1>.*?</h1>', f'<h1>{heading}</h1>', html, count=1)
+        figure = re.search(r'<figure class="(?:verified-photo|engine-art)">.*?</figure>', html, re.S)[0]
+        html = html.replace(figure, '')
+        figure = figure.replace('loading="lazy"', 'fetchpriority="high"')
+        figure = re.sub(r'sizes="[^"]+"', 'sizes="(max-width: 760px) 90vw, 42vw"', figure)
+        html = re.sub(r'<section class="section soft-section"><h2>(?:Підготуйте запит|Обговоріть ваше завдання)\..*?</section>', '', html, flags=re.S)
+        html = html.replace('class="inner-hero"', 'class="inner-hero model-hero"', 1)
+        parts = f'../../kontakty/?type=parts&amp;engine={request}#request-form'
+        html = html.replace('</div></div></section>', f'<a class="text-link" href="{parts}">Підібрати деталь ↗</a></div></div>{figure}</section>', 1)
+        html = re.sub(r'<p class="inner-intro">.*?</p>', f'<p class="inner-intro">{escape(guidance)}</p>', html, count=1)
+        checks = (
+            ('M4 5h16v14H4z M7 9h3m3 0h4M7 13h10M7 16h6', 'Маркування', 'Звірте індекс і серійний номер із табличкою.'),
+            ('M2 12h5l3-8 4 16 3-8h5', 'Ознаки несправності', 'Коли виникає проблема — під час запуску, прогріву чи під навантаженням?'),
+            ('M6 6l2-3h8l2 3h4v14H2V6z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0', 'Фото вузла', 'Для підбору деталі додайте артикул або фото місця встановлення.'),
+        )
+        tiles = ''.join(f'<li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="{icon}"/></svg><div><h3>{heading}</h3><p>{copy}</p></div></li>' for icon, heading, copy in checks)
+        checklist = f'<section class="model-check"><h2>Що знадобиться майстру</h2><ul>{tiles}</ul></section>'
+        html = html.replace('</figure></section>', '</figure></section>' + checklist, 1)
+        extra = f"""<section class="section faq"><h2>Запитання про {name}</h2>
+        <details><summary>Як уточнити виконання двигуна?</summary><p>{escape(distinction)}</p></details>
+        <details><summary>Коли можна погодити вартість ремонту?</summary><p>Після огляду й потрібних вимірювань майстер визначить, які деталі можна відновити, а які слід замінити. Від цього залежатиме кошторис.</p><a class="text-link" href="../../yak-my-pratsiuiemo/">Як проходить ремонт ↗</a></details>
+        <div class="page-actions"><a class="button" href="../../kontakty/?service=engine&amp;engine={request}#request-form">Описати несправність ↗</a><a class="text-link" href="{parts}">Запитати про запчастини ↗</a></div>
+        <div class="page-actions"><a href="../../posluhy/remont-dyzelnykh-dvyhuniv/">Ремонт двигунів →</a><a href="../../mahazyn/">Каталог запчастин →</a><a href="../">Усі двигуни →</a></div></section>"""
         groups = [
             ('1Д20', '3Д20', '5Д20', '5Д20Б-300', '5Д20К-300'),
             ('1Д6', 'У1Д6', 'У1Д12'),
@@ -146,6 +169,30 @@ def apply_editorial_updates(root, page, hero, model_paths):
     home_path = root / 'index.html'
     home = home_path.read_text(encoding='utf-8')
     brand_items = [('ЯМЗ','yamz-238','yamz.png'), ('КамАЗ','kamaz','kamaz.svg'), ('Урал','ural','ural.jpg'), ('КрАЗ','kraz',None), ('Cummins','','cummins.svg'), ('Detroit Diesel','detroit-diesel','detroit-diesel.svg')]
+    catalog = root / 'dvyhuny/index.html'
+    listing = catalog.read_text(encoding='utf-8')
+    filters = ''.join(
+        f'<button type="button" class="brand-item" data-brand="{label}" aria-pressed="false">'
+        + (f'<img src="../assets/brands/{asset}" alt=""><span>{label}</span>' if asset else f'<strong>{label}</strong>')
+        + '</button>' for label, _, asset in brand_items)
+    toolbar = f"""<section class="section model-directory" id="catalog">
+    <h2>Оберіть марку або введіть індекс</h2>
+    <div class="brand-grid" role="group" aria-label="Фільтр за маркою">{filters}</div>
+    <button class="clear-models" type="button" data-reset-models>Усі двигуни ({len(model_paths)})</button>"""
+    listing = listing.replace('<section class="section"><div class="search-wrap">', toolbar + '<div class="search-wrap">')
+    listing = listing.replace('href="#engine-search"', 'href="#catalog"').replace('Введіть маркування у пошук. Для уточнення можливості ремонту важливе повне позначення та модифікація.', 'Знайдіть двигун за маркою чи позначенням на табличці. На сторінці моделі можна обговорити ремонт або підібрати запчастину.')
+    credits = {}
+    rows = []
+    for model, route in model_paths.items():
+        detail = (root / 'dvyhuny' / route / 'index.html').read_text(encoding='utf-8')
+        source = re.search(r'<figure class="(?:verified-photo|engine-art)"><img src="../../assets/([^"]+).webp"', detail)[1]
+        if source.startswith('verified/'):
+            caption = re.search(r'<figcaption>(.*?)</figcaption>', detail)[1]
+            credits[source] = caption
+        rows.append(f'<span><a href="{route}"><img src="../assets/{source}-560.webp" alt="" width="90" height="70" loading="lazy" decoding="async"><b>{escape(model)}</b><i aria-hidden="true">↗</i></a></span>')
+    listing = re.sub(r'(<div class="engine-grid" id="engine-list">).*?</div>', lambda m: m[1]+''.join(rows)+'</div>', listing, flags=re.S)
+    notes = '<details class="model-credits"><summary>Про зображення та джерела</summary><p>Зображення можуть показувати інше виконання. Для підбору звірте повне маркування на табличці.</p>' + ''.join(f'<p>{c}</p>' for c in credits.values()) + '<p>UralAZ — <a href="https://commons.wikimedia.org/wiki/File:UralAZ_logo.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</p></details>'
+    catalog.write_text(listing.replace('</section></main>', notes + '</section></main>'), encoding='utf-8')
     brand_links = ''.join(f'<a class="brand-item{" brand-item-wordmark" if not asset else ""}" href="dvyhuny/{slug + "/" if slug else ""}">' + (f'<img src="assets/brands/{asset}" alt="" loading="lazy"><span>{escape(label)}</span>' if asset else f'<strong>{escape(label)}</strong>') + '</a>' for label, slug, asset in brand_items)
     brands = '<section class="section soft-section" id="brands"><h2>Марки двигунів і техніки</h2><p>Працюємо з двигунами та технікою цих марок. Повне маркування й обсяг робіт уточнюємо для кожного звернення.</p><div class="brand-grid">' + brand_links + '</div><p class="section-note">Назви й логотипи наведені для ідентифікації марок. СТО працює незалежно від їхніх виробників. Логотип UralAZ — <a href="https://commons.wikimedia.org/wiki/File:UralAZ_logo.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</p><p><a class="text-link" href="dvyhuny/">Усі моделі двигунів ↗</a></p></section>'
     if 'id="brands"' in home:

@@ -144,6 +144,9 @@ SERVICES = {
 
 
 SERVICE_IMAGES = {
+    'transmission': 'Механічна коробка передач із важелем перемикання',
+    'brakes': 'Вентильований гальмівний диск із супортом',
+    'electrical': 'Автомобільний генератор зі шківом і кабелями',
     'engine': 'Вимірювання деталі дизельного двигуна',
     'diagnostics': 'Діагностичний прилад для вантажної техніки',
     'suspension': 'Ресорна підвіска й вісь вантажівки',
@@ -204,8 +207,8 @@ def home_directory():
     <div><h3>Діагностика та ремонт</h3>
       {service_links(SERVICES, 'posluhy/', '', show_summary=False)}
     </div>
-    <div><h3>Кільця та прокладки</h3>
-      {parts_directory('', 'mahazyn/')}
+    <div><h3>Запчастини для двигунів</h3>
+      {parts_directory('', 'mahazyn/', include_kits=True)}
       <a class="text-link catalog-more" href="mahazyn/">Усі категорії запчастин <span aria-hidden="true">→</span></a>
     </div>
   </div>

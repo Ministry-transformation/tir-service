@@ -147,10 +147,8 @@ for model, relative in model_paths.items():
     content = content.replace('У дослідженні зустрічаються різні виконання 1Д6', 'Серед виконань 1Д6 зустрічаються різні позначення')
     repair_query = '../../kontakty/?service=engine&engine=' + quote(model) + '#request-form'
     parts_query = '../../kontakty/?type=parts&engine=' + quote(model) + '#request-form'
-    content = re.sub(r'href="../../kontakty/(?:#request-form|\?engine=[^"]+)?"', f'href="{repair_query}"', content)
+    content = re.sub(r'href="../../kontakty/(?:#request-form|\?engine=[^"]+)"', f'href="{repair_query}"', content)
     safe_model = escape(model)
-    info = f'''<section class="section inner-content engine-repair-detail"><div><h2>Як обговорити ремонт {safe_model}</h2><p>Повідомте точне маркування, назву техніки та що саме турбує. За можливості підготуйте фото таблички, відомості про напрацювання й попередні ремонти. Це допоможе визначити наступні кроки для вашого агрегату.</p><p>За описом підприємства, ремонт може включати розбирання, очищення, вимірювання деталей, відновлення або заміну несправних компонентів і складання. Склад робіт погоджується після оцінювання двигуна.</p></div><div><h2>Деталі та умови</h2><p>Для підбору прокладки, гумового кільця чи ремкомплекту потрібні модель і модифікація, вузол та, за наявності, артикул або фото. Сумісність і наявність перевіряються окремо.</p><p>Вартість і строк залежать від стану двигуна та потрібних деталей. Умови діагностики, випробувань і гарантії узгоджуються для конкретного замовлення.</p><a class="text-link" href="{parts_query}">Підготувати запит на деталь для {safe_model} <span aria-hidden="true">↗</span></a><p class="section-note"><a class="text-link" href="../../yak-my-pratsiuiemo/">Як проходить ремонт <span aria-hidden="true">↗</span></a></p></div></section>'''
-    content = content.replace('</main>', info + '</main>')
     target.write_text(content, encoding='utf-8')
 
 # Photos are separate from workshop images: the Commons description supports
@@ -229,8 +227,19 @@ if 'id="workshop-overview"' in home:
 else:
     home = home.replace('<section class="section repair-workflow"', home_capabilities + '<section class="section repair-workflow"', 1)
 quick_form = '''<section class="section quick-feedback" id="quick-feedback"><div><h2>Потрібна консультація?</h2><p>Залиште ім’я та номер телефону, щоб підготувати запит щодо діагностики або ремонту.</p></div><form class="quick-form" data-callback-form><label>Ваше ім’я<input data-callback-name type="text" autocomplete="name" maxlength="100" required placeholder="Як до вас звертатися"></label><label>Номер телефону<input data-callback-phone type="tel" autocomplete="tel" inputmode="tel" maxlength="25" required placeholder="+380"></label><button class="button" type="submit" disabled>Підготувати текст <span aria-hidden="true">↗</span></button><p class="callback-note">Локальний макет: заявка не надсилається. Текст можна скопіювати.</p><div class="callback-result" hidden><label>Текст звернення<textarea rows="3" readonly></textarea></label><button class="outline-button" type="button" data-copy-callback>Скопіювати текст</button><p role="status"></p></div></form></section>'''
-if 'id="quick-feedback"' not in home:
-    home = home.replace('</main><footer>', quick_form + '</main><footer>')
+quick_form = quick_form.replace('Потрібна консультація?', 'Замовити дзвінок').replace('Залиште ім’я та номер телефону, щоб підготувати запит щодо діагностики або ремонту.', 'Вкажіть ім’я та телефон. У демоверсії ви зможете скопіювати запит на дзвінок.').replace('Локальний макет: заявка не надсилається. Текст можна скопіювати.', 'Запит не надсилається автоматично.')
+contacts = ROOT / 'kontakty/index.html'
+contacts.write_text(contacts.read_text(encoding='utf-8').replace('</main>', quick_form + '</main>'), encoding='utf-8')
+home = re.sub(r'<section class="section quick-feedback".*?</section>', '', home, flags=re.S)
+home = re.sub(r'<section class="section contact" id="request">.*?</section>', '', home, flags=re.S)
+home = home.replace('href="kontakty/#request-form">Описати несправність', 'href="#quick-feedback">Передзвоніть мені').replace('href="#quick-feedback">Передзвоніть мені <span aria-hidden="true">↗', 'href="#quick-feedback">Передзвоніть мені <span aria-hidden="true">↓')
+home = home.replace('Допомагаємо з кільцями та прокладками.', 'Підбираємо кільця, прокладки та ремкомплекти.')
+home = home.replace('Знаємося на<br>ваших двигунах.', 'Знайдіть свій двигун')
+# Place the process before the workshop, followed by a single callback area.
+workshop = re.search(r'<section class="section workshop-overview".*?</section>', home, re.S)[0]
+home = home.replace(workshop, '').replace('</main>', workshop + quick_form + '</main>')
+home = home.replace('id="quick-feedback"><div>', 'id="quick-feedback"><div id="request">')
+home = home.replace('</div><form class="quick-form"', '<p><a class="text-link" href="kontakty/#request-form">Описати несправність або запитати про деталь ↗</a></p></div><form class="quick-form"')
 home_path.write_text(home, encoding='utf-8')
 process_path = ROOT / 'yak-my-pratsiuiemo' / 'index.html'
 process = process_path.read_text(encoding='utf-8')
@@ -289,4 +298,12 @@ for html_path in ROOT.rglob('index.html'):
     html = re.sub(r'<figcaption>Ілюстрація для ознайомлення; вигляд двигуна [^<]+ може відрізнятися\.</figcaption>', '', html)
     html = html.replace('<figcaption>Ілюстрація для ознайомлення.</figcaption>', '')
     html = html.replace('<p class="section-note">Ілюстрація не зображує конкретний товар.</p>', '')
+    # Keep the contact directory separate from the task-specific header action.
+    primary = re.search(r'<main id="main">.*?<a class="button" href="([^"]+)">([^<]+)', html, re.S)
+    if primary and ('#request-form' in primary[1] or '#quick-feedback' in primary[1]):
+        target, label = primary.groups()
+        html = re.sub(r'<a class="header-link" href="[^"]+">[^<]+', lambda _: f'<a class="header-link" href="{target}">{label}', html, count=1)
+    html = html.replace('Підготувати звернення', 'Обговорити ремонт')
+    if '#quick-feedback' in html:
+        html = html.replace('href="#quick-feedback">Передзвоніть мені <span aria-hidden="true">↗', 'href="#quick-feedback">Передзвоніть мені <span aria-hidden="true">↓')
     html_path.write_text(asset_ref.sub(version_asset, html), encoding='utf-8')
