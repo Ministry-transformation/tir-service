@@ -71,11 +71,24 @@ def apply_editorial_updates(root, page, hero, model_paths):
     for slug, title, intro, sections in articles:
         body = hero(f'<a href="../">Блог</a> / Стаття', escape(title), escape(intro), '../../', request=('../../kontakty/#request-form', 'Підготувати звернення'))
         article_files = {'yak-pidhotuvaty-zvernennia': 'engine-request.md', 'yak-pidibraty-ushchilnennia': 'engine-seals.md', 'etapy-remontu-dvyhuna': 'engine-repair.md', 'remont-dyzelnykh-dvyhuniv-posibnyk': 'engine-repair-pillar.md'}
-        body += '<section class="section article-layout">' + render_editorial_markdown(root / 'editorial' / article_files[slug]) + '</section>'
+        article_summaries = {
+            'yak-pidhotuvaty-zvernennia': ('Підготуйте повне маркування двигуна, назву техніки та фото таблички.', 'Опишіть симптоми й умови їх появи; зберіть історію попереднього ремонту.', 'Узгодьте порядок приймання та доставку до відправлення агрегату.'),
+            'yak-pidibraty-ushchilnennia': ('Вкажіть точну модифікацію двигуна, вузол і потрібну кількість деталей.', 'Передайте артикул, креслення або доступні розміри та фотографії.', 'Сумісність, склад комплекту, наявність і ціну уточнюють за запитом.'),
+            'etapy-remontu-dvyhuna': ('Спочатку узгоджують приймання та оцінку стану двигуна.', 'За результатами дефектації визначають роботи й деталі та погоджують кошторис.', 'Порядок випробувань, документи й гарантію уточнюють для конкретного замовлення.'),
+            'remont-dyzelnykh-dvyhuniv-posibnyk': ('Опишіть несправність і підготуйте повне маркування двигуна.', 'Погодьте приймання, діагностику, роботи та порядок узгодження змін.', 'До початку ремонту уточніть умови перевірки, передачі результатів і гарантії.'),
+        }
+        summary = '<aside class="article-summary"><h2>Коротко про головне</h2><ul>' + ''.join(f'<li>{escape(item)}</li>' for item in article_summaries[slug]) + '</ul></aside>'
+        body += '<section class="section article-layout">' + render_editorial_markdown(root / 'editorial' / article_files[slug]).replace('<article class="article-prose">', '<article class="article-prose">' + summary, 1) + '</section>'
         related = ''.join(f'<p><a class="text-link" href="../{other_slug}/">{escape(other_title)} ↗</a></p>' for other_slug, other_title, _, _ in articles if other_slug != slug)
         body += '<section class="section soft-section"><h2>Читайте також</h2>' + related + '</section>'
-        seo_title = 'Ремонт дизельних двигунів: посібник' if slug == 'remont-dyzelnykh-dvyhuniv-posibnyk' else title
-        page('blog/' + slug, seo_title, intro, body)
+        seo_meta = {
+            'yak-pidhotuvaty-zvernennia': ('Як підготувати двигун до звернення на СТО', 'Які дані, фото та документи підготувати для звернення щодо ремонту двигуна. Як описати симптоми й узгодити приймання агрегату.'),
+            'yak-pidibraty-ushchilnennia': ('Як підібрати кільця та прокладки для двигуна', 'Як визначити модифікацію двигуна, вузол і артикул для підбору кілець, прокладок або ремкомплекту. Що перевірити до замовлення.'),
+            'etapy-remontu-dvyhuna': ('Етапи ремонту дизельного двигуна', 'Як проходить ремонт дизельного двигуна: звернення, діагностика, дефектація, погодження робіт, складання та перевірка результату.'),
+            'remont-dyzelnykh-dvyhuniv-posibnyk': ('Ремонт дизельних двигунів: посібник', 'Посібник з ремонту дизельних двигунів вантажівок і спецтехніки: симптоми, діагностика, дефектація, запчастини та перевірка.'),
+        }
+        seo_title, seo_description = seo_meta[slug]
+        page('blog/' + slug, seo_title, seo_description, body)
 
     for model, relative in model_paths.items():
         path = root / 'dvyhuny' / relative / 'index.html'
