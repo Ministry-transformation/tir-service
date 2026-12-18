@@ -121,7 +121,7 @@ def apply_editorial_updates(root, page, hero, model_paths):
         ]
         related = next((group for group in groups if model in group), ())
         if related:
-            items = ''.join(f'<li><a class="text-link" href="../{model_paths[other]}/">{escape(other)} ↗</a></li>' for other in related if other != model and other in model_paths)
+            items = ''.join(f'<li><a class="text-link" href="../{model_paths[other].strip(chr(47))}/">{escape(other)} ↗</a></li>' for other in related if other != model and other in model_paths)
             extra += '<section class="section soft-section"><h2>Інші позначення в каталозі</h2><p>Звіряйте повний індекс двигуна: схожі назви або марки техніки не підтверджують сумісність деталей.</p><ul class="clean-list">' + items + '</ul></section>'
         extra += '<section class="section"><h2>Корисно перед зверненням</h2><p><a class="text-link" href="../../blog/yak-pidhotuvaty-zvernennia/">Як підготувати інформацію про двигун ↗</a></p><p><a class="text-link" href="../../blog/yak-pidibraty-ushchilnennia/">Як підбирають кільця та прокладки ↗</a></p></section>'
         html = html.replace('</main>', extra + '</main>')
