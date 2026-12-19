@@ -114,6 +114,56 @@ def brief(key,names):
     if key.endswith('pryklad'):return 'Приклад підбору'
     return short.get(slug,names[key].replace('Ремонт двигуна ','').replace('Ремонт двигунів ','').replace(' вантажної та спеціальної техніки','').replace(' вантажної техніки',''))
 
+# Each target is a section in one of the four editorial guides.
+READ_MORE = {
+    'diahnostyka': ('guide',7,'Що можна перевірити до розбирання'),
+    'remont-dyzelnykh-dvyhuniv': ('guide',16,'Як порівняти кошториси на ремонт'),
+    'remont-kpp': ('prep',3,'Як описати несправність своїми словами'),
+    'remont-elektryky': ('prep',6,'Які фотографії підготувати до огляду'),
+    'remont-khodovoi': ('prep',4,'Як описати навантаження й умови роботи'),
+    'remont-halmivnoi-systemy': ('prep',8,'Як узгодити приймання та доставку техніки'),
+    'remont-palyvnoi-systemy': ('prep',5,'Які записи про обслуговування знадобляться'),
+    'remont-systemy-okholodzhennia': ('guide',2,'Як описати зміни в роботі двигуна'),
+    'kiltsia': ('seal',4,'Які розміри кільця вказати'),
+    'prokladky': ('seal',5,'Як підготувати дані про прокладку'),
+    'remkomplekty': ('seal',8,'Коли потрібен повний ремкомплект'),
+    'kilce-pryklad': ('seal',7,'Як сфотографувати й виміряти зразок'),
+    'prokladka-pryklad': ('seal',3,'Як знайти артикул на кресленні'),
+    'remkomplekt-pryklad': ('seal',11,'Як підготувати повторне замовлення'),
+    'dostavka': ('guide',14,'Що звірити під час отримання двигуна'),
+    'kontakty': ('prep',10,'Приклад короткого звернення до майстра'),
+    'dvyhuny': ('prep',2,'Як визначити модель, якщо табличка пошкоджена'),
+    'posluhy': ('guide',1,'Коли звертатися на діагностику двигуна'),
+    'yak-my-pratsiuiemo': ('stages',12,'Як погоджувати зміни під час ремонту'),
+    'pro-kompaniiu': ('guide',13,'Як перевіряють двигун після складання'),
+    'mahazyn': ('seal',9,'Що перевірити до оплати запчастин'),
+    'ushchilnennia': ('seal',6,'Чому важливий матеріал ущільнення'),
+    'pytannia': ('stages',11,'Від чого залежать строки та вартість ремонту'),
+}
+
+def guide_links(html,k,prefix):
+    def article(key,n,label):
+        return f'<a class="text-link" href="{prefix}{paths[key]}/#section-{n}">{label} →</a>'
+    slug=Path(k).name
+    if slug in READ_MORE:
+        tag=article(*READ_MORE[slug])
+        if k.startswith('posluhy/'):
+            return re.sub(r'<a class="text-link" href="../../blog/[^"]+">Як підготувати інформацію перед зверненням ↗</a>',tag,html)
+        return html.replace('</details></div><a class="field-photo"',f'</details><p>{tag}</p></div><a class="field-photo"',1)
+    if k.startswith('dvyhuny/'):
+        options={
+            'stages': ('stages',9,'Складання та перевірка двигуна'),
+            'delivery': ('stages',3,'Як передати двигун до майстерні'),
+            'kit': ('seal',8,'Як визначити склад ремкомплекту'),
+            'ring': ('seal',4,'Як записати розміри кільця'),
+            'gasket': ('seal',5,'Як звірити контур прокладки'),
+            'prep': ('prep',2,'Як відновити нерозбірливе маркування'),
+        }
+        choice=options.get(notes[k][-1],('guide',7,'Що покаже діагностика до розбирання'))
+        target='yak-pidibraty-ushchilnennia' if choice[0]=='seal' else 'yak-pidhotuvaty-zvernennia'
+        return re.sub(f'<a class="text-link" href="../../blog/{target}/">[^<]+</a></p>',article(*choice)+'</p>',html,1)
+    return html
+
 def content(html,k,prefix):
     if k.startswith('blog/'):
         for index,key in articles[next(n for n,v in paths.items() if v==k)]:
@@ -129,7 +179,7 @@ def content(html,k,prefix):
         section=section.replace('</details></div>', '</details>'+extra+'</div>')
     anchor='</main>'
     if k=='.':
-        section+='<section class="section soft-section"><h2>Що входить у вартість ремонту?</h2><p>До розбирання узгоджуємо обсяг первинної перевірки. Після очищення й вимірювань стає зрозуміло, які деталі можна відновити, а які потрібно замінити. Тоді погоджуємо перелік робіт, запчастини, випробування та строк ремонту.</p><div class="topic-choices"><a class="text-link" href="posluhy/">Усі послуги СТО →</a><a class="text-link" href="blog/etapy-remontu-dvyhuna/">Етапи ремонту й погодження витрат →</a><a class="text-link" href="blog/">Поради для власників техніки →</a></div></section>'
+        section+='<section class="section soft-section"><h2>Що входить у вартість ремонту?</h2><p>До розбирання узгоджуємо обсяг первинної перевірки. Після очищення й вимірювань стає зрозуміло, які деталі можна відновити, а які потрібно замінити. Тоді погоджуємо перелік робіт, запчастини, випробування та строк ремонту.</p><div class="topic-choices"><a class="text-link" href="posluhy/">Усі послуги СТО →</a><a class="text-link" href="blog/etapy-remontu-dvyhuna/#section-7">Етапи ремонту й погодження витрат →</a><a class="text-link" href="blog/">Поради для власників техніки →</a></div></section>'
         section+='<section class="section faq field-faq" id="faq"><h2>Питання та відповіді</h2>'
         for q,answer,ref in questions:
             section+=f'<details><summary>{q}</summary><p>{answer}</p><a class="text-link" href="{paths[ref]}/">{topics[ref][0]} →</a></details>'
@@ -170,7 +220,7 @@ def render(root):
         if k=='.':
             html=html.replace('Ремонтуємо двигуни вантажної та спеціальної техніки. Підбираємо кільця, прокладки та ремкомплекти.', 'Від діагностики до стендових випробувань. Підбираємо кільця, прокладки та ремкомплекти за моделлю двигуна.')
         html=enrich(html,k,prefix,paths,topics,names)
-        html=content(html,k,prefix)
+        html=guide_links(content(html,k,prefix),k,prefix)
         org={'@id':BASE+'#org','@type':'Organization','name':'СТО Stavitel','url':BASE,'logo':BASE+'assets/stavitel-mark-small.png'}
         site={'@id':BASE+'#site','@type':'WebSite','url':BASE,'name':org['name'],'publisher':{'@id':org['@id']},'inLanguage':'uk-UA'}
         typ={'pro-kompaniiu':'AboutPage','kontakty':'ContactPage','blog':'CollectionPage','mahazyn':'CollectionPage','posluhy':'CollectionPage','dvyhuny':'CollectionPage','pytannia':'FAQPage'}.get(k,'WebPage')

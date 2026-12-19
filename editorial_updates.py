@@ -204,6 +204,6 @@ def apply_editorial_updates(root, page, hero, model_paths):
     for path in root.rglob('index.html'):
         html = path.read_text(encoding='utf-8')
         prefix = '../' * len(path.parent.relative_to(root).parts)
-        if f'href="{prefix}blog/"' not in html:
+        if f'href="{prefix}blog/"' not in html.partition('<footer')[2]:
             html = html.replace(f'<a href="{prefix}pytannia/">Питання</a>', f'<a href="{prefix}blog/">Блог</a><a href="{prefix}pytannia/">Питання</a>')
         path.write_text(html, encoding='utf-8')

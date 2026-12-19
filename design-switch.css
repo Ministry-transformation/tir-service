@@ -14,12 +14,14 @@ html[data-design="2"] .header .header-link span{color:#ffbd83}
   .header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px}
   .header .brand{min-width:0;font-size:11px;gap:8px}
   .header .brand > span:last-child{text-wrap:balance}
-  .header nav{display:grid;grid-column:1/-1;grid-row:2;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;font-size:12px}
-  .header nav a{justify-content:center;text-align:center;padding:5px 2px}
+  .header nav{display:grid;grid-column:1/-1;grid-row:2;grid-template-columns:auto auto auto minmax(44px,auto) auto;justify-content:space-between;gap:2px;font-size:clamp(11px,3.35vw,15px)}
+  .header nav a{justify-content:center;text-align:center;padding:5px 0;white-space:nowrap}
   .design-switch{grid-column:2;grid-row:1}
   .design-switch button{padding:9px 8px;font-size:12px}
 }
 
+.article-prose h2[id]{scroll-margin-top:9rem}
+@media(min-width:1081px) and (max-width:1260px){.header nav{gap:16px}.header{gap:12px}}
 /* Alternative: a practical workshop aesthetic, kept separate from design 1. */
 html[data-design="2"]{--ink:#192322;--muted:#53605c;--paper:#f5f3ed;--line:#c9cec5;--blue:#a4481d}
 html[data-design="2"] body{background:var(--paper)}

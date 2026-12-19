@@ -14,7 +14,7 @@ def page(path, title, description, body, *, stylesheets=()):
     folder = ROOT / path
     folder.mkdir(parents=True, exist_ok=True)
     prefix = '../' * len(Path(path).parts)
-    nav = [('dvyhuny/', 'Двигуни'), ('posluhy/', 'Послуги'), ('mahazyn/', 'Магазин'), ('kontakty/', 'Контакти')]
+    nav = [('dvyhuny/', 'Двигуни'), ('posluhy/', 'Послуги'), ('mahazyn/', 'Магазин'), ('blog/', 'Блог'), ('kontakty/', 'Контакти')]
     nav_html = ''.join(
         f'<a href="{prefix}{p}"{current}>{t}</a>'
         for p, t in nav
